@@ -22,6 +22,33 @@ msgstr "Additional"
 msgid "Главная"
 msgstr "Home"
 
+msgid "По названию"
+msgstr "By name"
+
+msgid "Сначала дешевле"
+msgstr "Cheapest first"
+
+msgid "Сначала дороже"
+msgstr "Most expensive first"
+
+msgid "Ближайшие"
+msgstr "Soonest"
+
+msgid "Сначала поздние"
+msgstr "Latest first"
+
+msgid "Страйкбольные привода"
+msgstr "Airsoft guns"
+
+msgid "Аксессуары для приводов"
+msgstr "AEG accessories"
+
+msgid "Страйкбольное оборудование"
+msgstr "Airsoft equipment"
+
+msgid "Аксессуары 3D печать"
+msgstr "3D printed accessories"
+
 msgid "Заголовок"
 msgstr "Title"
 
@@ -166,9 +193,6 @@ msgstr "Airsoft equipment"
 msgid "Аксессуар для привода"
 msgstr "AEG accessory"
 
-msgid "Аксессуары для приводов"
-msgstr "AEG accessories"
-
 msgid "3D модуль"
 msgstr "3D module"
 
@@ -194,10 +218,16 @@ msgid "Регистрации на игры"
 msgstr "Game registrations"
 
 msgid "Избранное"
-msgstr "Favorite"
+msgstr "Favorites"
 
 msgid "Избранные"
 msgstr "Favorites"
+
+msgid "Избранный товар"
+msgstr "Favorite product"
+
+msgid "Избранные товары"
+msgstr "Favorite products"
 
 msgid "Автор"
 msgstr "Author"
@@ -358,6 +388,9 @@ msgstr "In the queue since"
 msgid "Дата регистрации"
 msgstr "Registered at"
 
+msgid "Добавлено"
+msgstr "Added"
+
 msgid "Хронограф"
 msgstr "Chronograph"
 
@@ -435,6 +468,21 @@ msgstr "%(total)s items in %(sections_count)s sections"
 
 msgid "%(num)s позиций"
 msgstr "%(num)s items"
+
+msgid "Убрать из избранного"
+msgstr "Remove from favorites"
+
+msgid "Нет в наличии"
+msgstr "Out of stock"
+
+msgid "В избранном пока пусто"
+msgstr "Your favorites are empty"
+
+msgid "Нажмите на сердечко на карточке товара, чтобы сохранить его здесь."
+msgstr "Press the heart on a product card to save it here."
+
+msgid "Перейти в каталог"
+msgstr "Go to the catalog"
 
 msgid "Присутствие на игре"
 msgstr "Game attendance"
@@ -559,11 +607,47 @@ msgstr "👥 Participants (%(num)s)"
 msgid "Показано: %(shown)s из %(total)s участников"
 msgstr "Showing %(shown)s of %(total)s participants"
 
+msgid "Поиск"
+msgstr "Search"
+
+msgid "Название, описание..."
+msgstr "Name, description..."
+
+msgid "Цена от"
+msgstr "Price from"
+
+msgid "Цена до"
+msgstr "Price to"
+
+msgid "Сортировка"
+msgstr "Sort by"
+
+msgid "По умолчанию"
+msgstr "Default"
+
+msgid "Только предстоящие"
+msgstr "Upcoming only"
+
+msgid "Только в наличии"
+msgstr "In stock only"
+
+msgid "Найти"
+msgstr "Search"
+
 msgid "Мест нет"
 msgstr "No spots left"
 
-msgid "Нет в наличии"
-msgstr "Out of stock"
+msgid "В избранное"
+msgstr "Add to favorites"
+
+msgid "Войдите, чтобы добавлять в избранное"
+msgstr "Log in to add to favorites"
+
+msgid "Ничего не найдено"
+msgstr "Nothing found"
+
+msgid "Попробуйте изменить поиск или фильтры."
+msgstr "Try changing the search or filters."
 
 msgid "В этом разделе пока пусто"
 msgstr "This section is empty for now"
@@ -898,23 +982,14 @@ msgstr "Telegram has been disconnected."
 msgid "Расписание, сценарии, регистрация на игры"
 msgstr "Schedule, scenarios, game registration"
 
-msgid "Аксессуары 3D печать"
-msgstr "3D printed accessories"
-
 msgid "Индивидуальные детали, апгрейды, кастом"
 msgstr "Custom parts, upgrades, customization"
-
-msgid "Страйкбольные привода"
-msgstr "Airsoft guns"
 
 msgid "AEG, GBB, HPA, снайперские винтовки"
 msgstr "AEG, GBB, HPA, sniper rifles"
 
 msgid "Прицелы, глушители, тактические ручки"
 msgstr "Scopes, suppressors, tactical grips"
-
-msgid "Страйкбольное оборудование"
-msgstr "Airsoft equipment"
 
 msgid "Хронографы, зарядки, аккумуляторы"
 msgstr "Chronographs, chargers, batteries"

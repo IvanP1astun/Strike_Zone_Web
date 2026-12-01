@@ -5,6 +5,7 @@ from .models import (
     News,
     Tag,
     Favorite,
+    FavoriteItem,
     Gun,
     Catalog,
     AirsoftGame,
@@ -159,3 +160,10 @@ class GameRegistrationAdmin(admin.ModelAdmin):
     list_filter = ['participation_status', 'attended', 'is_waitlisted', 'has_car', 'has_equipment']
     search_fields = ['first_name', 'last_name', 'phone_number', 'callsign', 'game__name']
     readonly_fields = ['registered_at', 'updated_at']
+
+
+@admin.register(FavoriteItem)
+class FavoriteItemAdmin(admin.ModelAdmin):
+    list_display = ['user', 'item', 'content_type', 'created_at']
+    list_filter = ['content_type']
+    search_fields = ['user__username']
