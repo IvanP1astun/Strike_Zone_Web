@@ -418,6 +418,9 @@ class AirsoftGame(models.Model):
     reminder_sent_at = models.DateTimeField(
         null=True, blank=True, verbose_name=_("Напоминание отправлено")
     )
+    teams_published = models.BooleanField(
+        default=False, verbose_name=_("Команды опубликованы")
+    )
 
     class Meta:
         verbose_name = _("Страйкбольная игра")
@@ -493,6 +496,55 @@ def game_pre_save(sender, instance, **kwargs):
                 instance._notify_changes["location"] = old["location"]
 
 
+class GameTeam(models.Model):
+    """Команда (сторона) на игре: красные, синие и т.д."""
+
+    COLOR_CHOICES = [
+        ("red", _("Красный")),
+        ("blue", _("Синий")),
+        ("green", _("Зелёный")),
+        ("yellow", _("Жёлтый")),
+        ("orange", _("Оранжевый")),
+        ("black", _("Чёрный")),
+        ("white", _("Белый")),
+    ]
+    COLOR_HEX = {
+        "red": "#dc3545",
+        "blue": "#0d6efd",
+        "green": "#198754",
+        "yellow": "#ffc107",
+        "orange": "#fd7e14",
+        "black": "#212529",
+        "white": "#f8f9fa",
+    }
+
+    game = models.ForeignKey(
+        "AirsoftGame",
+        on_delete=models.CASCADE,
+        related_name="teams",
+        verbose_name=_("Игра"),
+    )
+    name = models.CharField(max_length=50, verbose_name=_("Название"))
+    color = models.CharField(
+        max_length=10, choices=COLOR_CHOICES, default="red", verbose_name=_("Цвет")
+    )
+
+    class Meta:
+        ordering = ["id"]
+        constraints = [
+            UniqueConstraint(fields=["game", "name"], name="unique_team_name_per_game")
+        ]
+        verbose_name = _("Команда")
+        verbose_name_plural = _("Команды")
+
+    def __str__(self):
+        return f"{self.name} ({self.game.name})"
+
+    @property
+    def css_color(self):
+        return self.COLOR_HEX.get(self.color, self.COLOR_HEX["red"])
+
+
 class GameRegistration(models.Model):
     """Регистрация участника на игру"""
     user = models.ForeignKey(
@@ -565,6 +617,16 @@ class GameRegistration(models.Model):
         null=True, blank=True, verbose_name=_("Присутствовал")
     )
 
+    # Команда (назначает организатор среди подтверждённых участников)
+    team = models.ForeignKey(
+        GameTeam,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="members",
+        verbose_name=_("Команда"),
+    )
+
     # Лист ожидания: «приеду», но свободных мест нет
     is_waitlisted = models.BooleanField(
         default=False, verbose_name=_("В листе ожидания")
@@ -607,6 +669,8 @@ class GameRegistration(models.Model):
                 if taken.count() >= game.max_players:
                     self.is_waitlisted = True
                     self.waitlisted_at = timezone.now()
+            if self.participation_status != "yes" or self.is_waitlisted:
+                self.team = None  # only confirmed participants play in a team
             super().save(*args, **kwargs)
 
     @property

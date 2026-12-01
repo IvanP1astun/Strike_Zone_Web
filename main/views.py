@@ -2,6 +2,7 @@ import calendar as calendar_module
 import hmac
 import json
 import logging
+import random
 import secrets
 from datetime import date, timedelta
 
@@ -18,6 +19,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.conf import settings
 from django.db import connection, models, transaction
+from django.db.models import Prefetch
 from django.http import Http404, HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -38,6 +40,7 @@ from .models import (
     GunAccessory,
     GunModule,
     GameRegistration,
+    GameTeam,
     Profile,
 )
 
@@ -312,6 +315,17 @@ def favorite_toggle(request, kind, pk):
     return redirect(target)
 
 
+def _published_teams(game):
+    """Команды с участниками для показа игрокам (только если команды опубликованы)."""
+    if not game.teams_published:
+        return []
+    members = GameRegistration.objects.filter(
+        participation_status="yes", is_waitlisted=False
+    ).order_by("last_name", "first_name")
+    teams = game.teams.prefetch_related(Prefetch("members", queryset=members))
+    return [team for team in teams if team.members.all()]
+
+
 def _waitlist_message(registration):
     return _(
         "⏳ Свободных мест нет: вы в листе ожидания, ваша позиция — %(position)s. "
@@ -416,6 +430,8 @@ def game_detail(request, game_id):
             "unknown_count": unknown_count,
             "waitlist_count": waitlist_count,
             "total_count": game.registrations.count(),
+            "can_manage_teams": request.user.has_perm("main.can_add_game"),
+            "teams": _published_teams(game),
             "can_mark_attendance": (
                 request.user.has_perm("main.can_add_game")
                 and game.date <= timezone.localdate()
@@ -732,5 +748,117 @@ def game_attendance(request, game_id):
             "registrations": registrations,
             "came": sum(1 for r in registrations if r.attended is True),
             "total": len(registrations),
+        },
+    )
+
+
+# =============================================
+# КОМАНДЫ НА ИГРЕ
+# =============================================
+
+def _to_int(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _handle_team_action(request, game):
+    """Одно действие организатора на странице команд (POST)."""
+    action = request.POST.get("action", "")
+    teams = list(game.teams.all())
+    confirmed = list(game.confirmed_registrations())
+
+    def assign(registration, team_id):
+        if registration.team_id != team_id:
+            GameRegistration.objects.filter(pk=registration.pk).update(team_id=team_id)
+
+    if action == "create_defaults":
+        for name, color in ((_("Красные"), "red"), (_("Синие"), "blue")):
+            GameTeam.objects.get_or_create(game=game, name=name, defaults={"color": color})
+        messages.success(request, _("Команды созданы."))
+
+    elif action == "add_team":
+        name = request.POST.get("name", "").strip()[:50]
+        color = request.POST.get("color", "")
+        if not name:
+            messages.error(request, _("Введите название команды."))
+        elif color not in dict(GameTeam.COLOR_CHOICES):
+            messages.error(request, _("Выберите цвет команды."))
+        elif game.teams.filter(name__iexact=name).exists():
+            messages.error(request, _("Команда с таким названием уже есть."))
+        else:
+            GameTeam.objects.create(game=game, name=name, color=color)
+            messages.success(request, _("Команда добавлена."))
+
+    elif action == "delete_team":
+        team = game.teams.filter(pk=_to_int(request.POST.get("team_id"))).first()
+        if team:
+            team.delete()  # участники остаются без команды
+            messages.success(request, _("Команда удалена."))
+
+    elif action == "assign":
+        valid = {str(team.id): team.id for team in teams}
+        for registration in confirmed:
+            value = request.POST.get("team_%s" % registration.id)
+            if value == "":
+                assign(registration, None)
+            elif value in valid:
+                assign(registration, valid[value])
+        messages.success(request, _("Распределение сохранено."))
+
+    elif action == "shuffle":
+        if not teams:
+            messages.error(request, _("Сначала создайте команды."))
+        else:
+            sizes = {team.id: 0 for team in teams}
+            random.shuffle(confirmed)
+            for registration in confirmed:
+                team_id = min(sizes, key=lambda key: sizes[key])
+                sizes[team_id] += 1
+                assign(registration, team_id)
+            messages.success(request, _("Участники распределены случайным образом."))
+
+    elif action == "clear":
+        GameRegistration.objects.filter(game=game).update(team=None)
+        messages.success(request, _("Распределение очищено."))
+
+    elif action == "publish":
+        if not game.teams_published:
+            AirsoftGame.objects.filter(pk=game.pk).update(teams_published=True)
+            transaction.on_commit(lambda: user_notifications.notify_teams_published(game))
+        messages.success(request, _("Команды опубликованы: игроки их видят."))
+
+    elif action == "unpublish":
+        AirsoftGame.objects.filter(pk=game.pk).update(teams_published=False)
+        messages.success(request, _("Команды скрыты от игроков."))
+
+
+@login_required
+@permission_required("main.can_add_game", raise_exception=True)
+def game_teams(request, game_id):
+    """Организатор делит подтверждённых участников на команды."""
+    game = get_object_or_404(AirsoftGame, id=game_id)
+    if request.method == "POST":
+        _handle_team_action(request, game)
+        return redirect("game_teams", game_id=game.id)
+
+    participants = list(
+        game.confirmed_registrations().select_related("team").order_by("last_name", "first_name")
+    )
+    teams = list(game.teams.all())
+    counts = {team.id: 0 for team in teams}
+    for participant in participants:
+        if participant.team_id in counts:
+            counts[participant.team_id] += 1
+    return render(
+        request,
+        "catalog/game_teams.html",
+        {
+            "game": game,
+            "teams": [{"team": team, "count": counts[team.id]} for team in teams],
+            "participants": participants,
+            "unassigned": sum(1 for p in participants if p.team_id is None),
+            "colors": GameTeam.COLOR_CHOICES,
         },
     )

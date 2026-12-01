@@ -6,6 +6,7 @@ from .models import (
     Tag,
     Favorite,
     FavoriteItem,
+    GameTeam,
     Gun,
     Catalog,
     AirsoftGame,
@@ -167,3 +168,10 @@ class FavoriteItemAdmin(admin.ModelAdmin):
     list_display = ['user', 'item', 'content_type', 'created_at']
     list_filter = ['content_type']
     search_fields = ['user__username']
+
+
+@admin.register(GameTeam)
+class GameTeamAdmin(admin.ModelAdmin):
+    list_display = ['name', 'game', 'color']
+    list_filter = ['color']
+    search_fields = ['name', 'game__name']

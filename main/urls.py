@@ -20,6 +20,7 @@ urlpatterns = [
     path("catalog/games/<int:game_id>/", views.game_detail, name="game_detail"),
     path("catalog/games/<int:game_id>/ics/", views.game_ics, name="game_ics"),
     path("catalog/games/<int:game_id>/attendance/", views.game_attendance, name="game_attendance"),
+    path("catalog/games/<int:game_id>/teams/", views.game_teams, name="game_teams"),
     path("calendar/", views.games_calendar, name="games_calendar"),
     path("favorites/", views.favorites, name="favorites"),
     path("favorites/toggle/<str:kind>/<int:pk>/", views.favorite_toggle, name="favorite_toggle"),

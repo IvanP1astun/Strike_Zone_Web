@@ -211,6 +211,12 @@ msgstr "Airsoft game"
 msgid "Страйкбольные игры"
 msgstr "Airsoft games"
 
+msgid "Команда"
+msgstr "Team"
+
+msgid "Команды"
+msgstr "Teams"
+
 msgid "Регистрация на игру"
 msgstr "Game registration"
 
@@ -352,6 +358,36 @@ msgstr "Active"
 msgid "Напоминание отправлено"
 msgstr "Reminder sent"
 
+msgid "Команды опубликованы"
+msgstr "Teams published"
+
+msgid "Красный"
+msgstr "Red"
+
+msgid "Синий"
+msgstr "Blue"
+
+msgid "Зелёный"
+msgstr "Green"
+
+msgid "Жёлтый"
+msgstr "Yellow"
+
+msgid "Оранжевый"
+msgstr "Orange"
+
+msgid "Чёрный"
+msgstr "Black"
+
+msgid "Белый"
+msgstr "White"
+
+msgid "Игра"
+msgstr "Game"
+
+msgid "Цвет"
+msgstr "Color"
+
 msgid "Да, приеду"
 msgstr "Yes, I will come"
 
@@ -366,9 +402,6 @@ msgstr "I have my own"
 
 msgid "Нет, нужна аренда"
 msgstr "No, I need to rent"
-
-msgid "Игра"
-msgstr "Game"
 
 msgid "Необязательное поле"
 msgstr "Optional field"
@@ -595,6 +628,9 @@ msgstr "← Back to games"
 msgid "⏳ В листе ожидания: %(num)s"
 msgstr "⏳ On the waiting list: %(num)s"
 
+msgid "Ваша команда: %(team)s"
+msgstr "Your team: %(team)s"
+
 msgid "Вы в листе ожидания, ваша позиция — %(position)s. Место достанется вам автоматически, если оно освободится."
 msgstr "You are on the waiting list, your position is %(position)s. You will get a place automatically if one becomes free."
 
@@ -606,6 +642,51 @@ msgstr "👥 Participants (%(num)s)"
 
 msgid "Показано: %(shown)s из %(total)s участников"
 msgstr "Showing %(shown)s of %(total)s participants"
+
+msgid "Черновик: игроки не видят"
+msgstr "Draft: players cannot see it"
+
+msgid "Команды игры"
+msgstr "Teams of the game"
+
+msgid "Удалить команду"
+msgstr "Delete team"
+
+msgid "Создать красных и синих"
+msgstr "Create red and blue teams"
+
+msgid "Название новой команды"
+msgstr "Name of the new team"
+
+msgid "Добавить"
+msgstr "Add"
+
+msgid "Распределить случайно"
+msgstr "Distribute randomly"
+
+msgid "Очистить распределение"
+msgstr "Clear the distribution"
+
+msgid "Скрыть команды от игроков"
+msgstr "Hide teams from players"
+
+msgid "Опубликовать команды"
+msgstr "Publish teams"
+
+msgid "При публикации игроки получат уведомление со своей командой."
+msgstr "When published, players receive a notification with their team."
+
+msgid "Участники"
+msgstr "Participants"
+
+msgid "Без команды"
+msgstr "No team"
+
+msgid "Сохранить распределение"
+msgstr "Save the distribution"
+
+msgid "Без команды: %(num)s"
+msgstr "Without a team: %(num)s"
 
 msgid "Поиск"
 msgstr "Search"
@@ -949,6 +1030,9 @@ msgstr "Game cancelled: %(game)s"
 msgid "Не забудьте про игру!"
 msgstr "Don't forget about the game!"
 
+msgid "Команды на игру «%(game)s» опубликованы"
+msgstr "Teams for the game \"%(game)s\" are published"
+
 msgid "Если место освободится, вы получите его автоматически."
 msgstr "If a place becomes free, you will get it automatically."
 
@@ -1009,17 +1093,59 @@ msgstr "Attendance can be marked on the day of the game or later."
 msgid "Присутствие сохранено."
 msgstr "Attendance saved."
 
+msgid "Команды созданы."
+msgstr "Teams created."
+
 msgid "Регистрация успешно завершена!"
 msgstr "Registration completed successfully!"
 
 msgid "Профиль успешно обновлен!"
 msgstr "Profile updated successfully!"
 
+msgid "Красные"
+msgstr "Red"
+
+msgid "Синие"
+msgstr "Blue"
+
 msgid "✅ Игра \"%(name)s\" успешно создана!"
 msgstr "✅ Game \"%(name)s\" created successfully!"
+
+msgid "Введите название команды."
+msgstr "Enter a team name."
 
 msgid "✅ Статус успешно обновлен!"
 msgstr "✅ Status updated successfully!"
 
 msgid "✅ Вы успешно зарегистрировались на игру!"
 msgstr "✅ You have successfully registered for the game!"
+
+msgid "Выберите цвет команды."
+msgstr "Choose a team color."
+
+msgid "Команда удалена."
+msgstr "Team deleted."
+
+msgid "Распределение сохранено."
+msgstr "Distribution saved."
+
+msgid "Команда с таким названием уже есть."
+msgstr "A team with this name already exists."
+
+msgid "Команда добавлена."
+msgstr "Team added."
+
+msgid "Сначала создайте команды."
+msgstr "Create the teams first."
+
+msgid "Участники распределены случайным образом."
+msgstr "Participants were distributed randomly."
+
+msgid "Распределение очищено."
+msgstr "Distribution cleared."
+
+msgid "Команды опубликованы: игроки их видят."
+msgstr "Teams published: players can see them."
+
+msgid "Команды скрыты от игроков."
+msgstr "Teams are hidden from players."
