@@ -13,6 +13,7 @@ from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.auth.views import LoginView, LogoutView
 from django.views.generic import ListView, CreateView
 from django.urls import reverse, reverse_lazy
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.conf import settings
@@ -24,6 +25,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_safe
 
 from . import telegram_bot, user_notifications
+from .catalog_filters import GAME_SORTS, PRODUCT_SORTS, filter_section
+from .favorites import FAVORITE_KINDS, favorite_ids, toggle_favorite
 from .ics import build_calendar
 from .stats import player_stats
 from .models import (
@@ -207,80 +210,106 @@ def catalog_detail(request, pk):
     return render(request, "catalog/catalog_detail.html", {"catalog": catalog})
 
 
+def _section(request, queryset, title, icon, search_fields, kind=None, is_games=False):
+    """Общий вид раздела каталога: поиск, фильтры, сортировка, избранное."""
+    sorts = GAME_SORTS if is_games else PRODUCT_SORTS
+    items, filters = filter_section(
+        queryset, request.GET, search_fields, sorts,
+        has_stock=not is_games, is_games=is_games,
+    )
+    context = {
+        "items": items,
+        "title": title,
+        "icon": icon,
+        "back_url": "catalog",
+        "filters": filters,
+        "sort_options": [(key, label) for key, (label, _order) in sorts.items()],
+        "favorite_kind": kind,
+        "favorite_ids": favorite_ids(request.user, kind) if kind else set(),
+    }
+    if is_games:
+        context["is_games"] = True
+    return render(request, "catalog/section_list.html", context)
+
+
 def catalog_games(request):
     """Список страйкбольных игр"""
-    games = AirsoftGame.objects.filter(is_active=True)
-    return render(
+    return _section(
         request,
-        "catalog/section_list.html",
-        {
-            "items": games,
-            "title": _("Страйкбольные игры"),
-            "is_games": True,
-            "icon": "🎯",
-            "back_url": "catalog",
-        },
+        AirsoftGame.objects.filter(is_active=True),
+        _("Страйкбольные игры"),
+        "🎯",
+        ["name", "location", "description"],
+        is_games=True,
     )
 
 
 def catalog_modules(request):
     """Список 3D-печати и модулей"""
-    modules = GunModule.objects.all()
-    return render(
-        request,
-        "catalog/section_list.html",
-        {
-            "items": modules,
-            "title": _("Аксессуары 3D печать"),
-            "icon": "🖨️",
-            "back_url": "catalog",
-        },
+    return _section(
+        request, GunModule.objects.all(), _("Аксессуары 3D печать"), "🖨️",
+        ["name", "description"], kind="module",
     )
 
 
 def catalog_guns(request):
     """Список страйкбольных приводов"""
-    guns = Gun.objects.all()
-    return render(
-        request,
-        "catalog/section_list.html",
-        {
-            "items": guns,
-            "title": _("Страйкбольные привода"),
-            "icon": "🔫",
-            "back_url": "catalog",
-        },
+    return _section(
+        request, Gun.objects.all(), _("Страйкбольные привода"), "🔫",
+        ["name", "brand", "model", "description"], kind="gun",
     )
 
 
 def catalog_accessories(request):
     """Список аксессуаров"""
-    accessories = GunAccessory.objects.all()
-    return render(
-        request,
-        "catalog/section_list.html",
-        {
-            "items": accessories,
-            "title": _("Аксессуары для приводов"),
-            "icon": "🧩",
-            "back_url": "catalog",
-        },
+    return _section(
+        request, GunAccessory.objects.all(), _("Аксессуары для приводов"), "🧩",
+        ["name", "type", "description"], kind="accessory",
     )
 
 
 def catalog_equipment(request):
     """Список оборудования"""
-    equipment = AirsoftEquipment.objects.all()
+    return _section(
+        request, AirsoftEquipment.objects.all(), _("Страйкбольное оборудование"), "🛡️",
+        ["name", "description"], kind="equipment",
+    )
+
+
+# =============================================
+# ИЗБРАННОЕ
+# =============================================
+
+@login_required
+def favorites(request):
+    """Страница «Избранное»: товары каталога, добавленные пользователем."""
+    groups = []
+    for kind, (model, title, icon) in FAVORITE_KINDS.items():
+        ids = favorite_ids(request.user, kind)
+        items = model.objects.filter(pk__in=ids) if ids else model.objects.none()
+        if items:
+            groups.append({"kind": kind, "title": title, "icon": icon, "items": items})
     return render(
         request,
-        "catalog/section_list.html",
-        {
-            "items": equipment,
-            "title": _("Страйкбольное оборудование"),
-            "icon": "🛡️",
-            "back_url": "catalog",
-        },
+        "catalog/favorites.html",
+        {"groups": groups, "total": sum(len(g["items"]) for g in groups)},
     )
+
+
+@login_required
+@require_POST
+def favorite_toggle(request, kind, pk):
+    """Добавить товар в избранное или убрать его оттуда."""
+    if kind not in FAVORITE_KINDS:
+        raise Http404
+    get_object_or_404(FAVORITE_KINDS[kind][0], pk=pk)
+    toggle_favorite(request.user, kind, pk)
+    target = request.POST.get("next", "")
+    if not url_has_allowed_host_and_scheme(
+        target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
+        target = reverse("favorites")
+    return redirect(target)
 
 
 def _waitlist_message(registration):

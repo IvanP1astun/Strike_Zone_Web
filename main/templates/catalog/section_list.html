@@ -147,6 +147,51 @@
   {% endif %}
 </div>
 
+<!-- Поиск, фильтры и сортировка -->
+<form method="get" class="card card-body mb-4" id="catalog-filters">
+  <div class="row g-2 align-items-end">
+    <div class="col-12 col-md-4">
+      <label for="f-q" class="form-label small mb-1">{% translate "Поиск" %}</label>
+      <input type="search" class="form-control" id="f-q" name="q" value="{{ filters.q }}" maxlength="100"
+             placeholder="{% translate 'Название, описание...' %}">
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="f-min" class="form-label small mb-1">{% translate "Цена от" %}</label>
+      <input type="number" class="form-control" id="f-min" name="min_price" min="0" step="any" value="{{ filters.min_price }}">
+    </div>
+    <div class="col-6 col-md-2">
+      <label for="f-max" class="form-label small mb-1">{% translate "Цена до" %}</label>
+      <input type="number" class="form-control" id="f-max" name="max_price" min="0" step="any" value="{{ filters.max_price }}">
+    </div>
+    <div class="col-12 col-md-4">
+      <label for="f-sort" class="form-label small mb-1">{% translate "Сортировка" %}</label>
+      <select class="form-select" id="f-sort" name="sort">
+        <option value="" {% if not filters.sort %}selected{% endif %}>{% translate "По умолчанию" %}</option>
+        {% for value, label in sort_options %}
+          <option value="{{ value }}" {% if filters.sort == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+    {% if is_games %}
+      <div class="form-check mb-0">
+        <input class="form-check-input" type="checkbox" id="f-upcoming" name="upcoming" value="1" {% if filters.upcoming %}checked{% endif %}>
+        <label class="form-check-label" for="f-upcoming">{% translate "Только предстоящие" %}</label>
+      </div>
+    {% else %}
+      <div class="form-check mb-0">
+        <input class="form-check-input" type="checkbox" id="f-stock" name="in_stock" value="1" {% if filters.in_stock %}checked{% endif %}>
+        <label class="form-check-label" for="f-stock">{% translate "Только в наличии" %}</label>
+      </div>
+    {% endif %}
+    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-search me-1"></i>{% translate "Найти" %}</button>
+    {% if filters.active %}
+      <a href="{{ request.path }}" class="btn btn-outline-secondary btn-sm">{% translate "Сбросить фильтры" %}</a>
+    {% endif %}
+  </div>
+</form>
+
 <div class="items-grid">
   {% for item in items %}
     
@@ -171,7 +216,7 @@
           {% endif %}
           <span class="players-count">
             <i class="bi bi-people me-1"></i>
-            {{ item.registrations.count }}/{{ item.max_players }}
+            {{ item.registered_players }}/{{ item.max_players }}
           </span>
           {% if item.is_full %}
             <span class="badge bg-danger">{% translate "Мест нет" %}</span>
@@ -183,7 +228,28 @@
     
     {% else %}
       <div class="item-card product-card">
-        <div class="item-title">{{ item }}</div>
+        <div class="d-flex justify-content-between align-items-start gap-2">
+          <div class="item-title">{{ item }}</div>
+          {% if favorite_kind %}
+            {% if user.is_authenticated %}
+              <form method="post" action="{% url 'favorite_toggle' favorite_kind item.pk %}" class="m-0">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                {% if item.pk in favorite_ids %}
+                  <button type="submit" class="btn btn-link p-0 text-danger fs-5" title="{% translate 'Убрать из избранного' %}"
+                          aria-label="{% translate 'Убрать из избранного' %}"><i class="bi bi-heart-fill"></i></button>
+                {% else %}
+                  <button type="submit" class="btn btn-link p-0 text-secondary fs-5" title="{% translate 'В избранное' %}"
+                          aria-label="{% translate 'В избранное' %}"><i class="bi bi-heart"></i></button>
+                {% endif %}
+              </form>
+            {% else %}
+              <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="text-secondary fs-5"
+                 title="{% translate 'Войдите, чтобы добавлять в избранное' %}"
+                 aria-label="{% translate 'Войдите, чтобы добавлять в избранное' %}"><i class="bi bi-heart"></i></a>
+            {% endif %}
+          {% endif %}
+        </div>
         {% if item.description %}
           <div class="item-desc">{{ item.description|truncatewords:20 }}</div>
         {% endif %}
@@ -203,8 +269,14 @@
   {% empty %}
     <div class="empty-state">
       <span class="icon">📭</span>
-      <h4>{% translate "В этом разделе пока пусто" %}</h4>
-      <p class="text-muted">{% translate "Но мы работаем над наполнением!" %}</p>
+      {% if filters.active %}
+        <h4>{% translate "Ничего не найдено" %}</h4>
+        <p class="text-muted">{% translate "Попробуйте изменить поиск или фильтры." %}</p>
+        <a href="{{ request.path }}" class="btn btn-outline-secondary btn-sm">{% translate "Сбросить фильтры" %}</a>
+      {% else %}
+        <h4>{% translate "В этом разделе пока пусто" %}</h4>
+        <p class="text-muted">{% translate "Но мы работаем над наполнением!" %}</p>
+      {% endif %}
       
       <!-- Кнопка "Создать первую игру" в пустом состоянии -->
       {% if is_games %}

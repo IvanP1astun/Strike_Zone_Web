@@ -1,4 +1,6 @@
 from django.contrib.auth import get_user_model
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.db import models, transaction
 from django.db.models import Q, UniqueConstraint
 from django.db.models.signals import post_delete, post_save, pre_delete, pre_save
@@ -7,7 +9,6 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from PIL import Image
 from django.contrib.auth.models import Group, Permission
-from django.contrib.contenttypes.models import ContentType
 
 from . import user_notifications
 from .constants import MAX_NAME_LENGTH
@@ -707,6 +708,46 @@ class Favorite(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.airsoft_gun.name}"
+
+
+class FavoriteItem(models.Model):
+    """Товар каталога в избранном пользователя (привод, аксессуар, оборудование, модуль)."""
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="favorite_items",
+        verbose_name=_("Пользователь"),
+    )
+    content_type = models.ForeignKey(ContentType, on_delete=models.CASCADE)
+    object_id = models.PositiveIntegerField()
+    item = GenericForeignKey("content_type", "object_id")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Добавлено"))
+
+    class Meta:
+        constraints = [
+            UniqueConstraint(
+                fields=["user", "content_type", "object_id"],
+                name="unique_favorite_item",
+            )
+        ]
+        ordering = ["-created_at"]
+        verbose_name = _("Избранный товар")
+        verbose_name_plural = _("Избранные товары")
+
+    def __str__(self):
+        return f"{self.user.username} - {self.item}"
+
+
+@receiver(post_delete, sender=Gun)
+@receiver(post_delete, sender=GunAccessory)
+@receiver(post_delete, sender=AirsoftEquipment)
+@receiver(post_delete, sender=GunModule)
+def remove_deleted_item_from_favorites(sender, instance, **kwargs):
+    """A deleted product disappears from everybody's favorites."""
+    FavoriteItem.objects.filter(
+        content_type=ContentType.objects.get_for_model(sender), object_id=instance.pk
+    ).delete()
 
 
 class Post(models.Model):

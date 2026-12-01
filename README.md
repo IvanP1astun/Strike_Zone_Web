@@ -15,6 +15,7 @@ Test deployment: <https://szw.tailf3363e.ts.net/>
 - **Game calendar.** `/calendar/` shows games by month; every game can be added to Google/Apple/Outlook calendar as an `.ics` file, and `/calendar.ics` is a subscribable feed of upcoming games.
 - **Notifications.** Email and Telegram messages to registered players: registration or waiting-list confirmation, a place freed from the waiting list, a changed date/place, a cancelled game and a reminder the day before. Every player chooses the channels and the language in the profile.
 - **Attendance and statistics.** After a game (from the game day on) an organizer with the "can add games" permission marks who came on the game page ("Mark attendance"). The profile page shows games played, missed, attendance rate, upcoming games and achievements (Rookie, Fighter, Veteran, Legend).
+- **Catalog search and favorites.** Every catalog section has search, price range, in-stock/upcoming filter and sorting (GET parameters, broken values are ignored). Logged-in users can add guns, accessories, equipment and 3D modules to favorites with the heart button; they are listed on the "Favorites" page.
 - **Participant list.** Per-game list with a status filter and search by first name, last name, callsign or phone number.
 - **Player profiles.** Avatar, callsign and contact details.
 - **Roles.** Regular players, a `moderators` group (created by a management command) and staff.
