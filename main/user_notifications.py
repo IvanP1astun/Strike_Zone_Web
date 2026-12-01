@@ -226,3 +226,21 @@ def send_reminders(days_ahead=1, today=None):
             reminded += 1
         AirsoftGame.objects.filter(pk=game.pk).update(reminder_sent_at=timezone.now())
     return reminded
+
+
+def notify_teams_published(game):
+    """Teams were published: tell every player which team he plays in."""
+    registrations = game.registrations.filter(
+        participation_status='yes', is_waitlisted=False,
+        user__isnull=False, team__isnull=False,
+    ).select_related('user', 'user__profile', 'team')
+    for registration in registrations:
+        team = registration.team
+
+        def build():
+            return (
+                _('Команды на игру «%(game)s» опубликованы') % {'game': game.name},
+                [_('Ваша команда: %(team)s') % {'team': team.name}] + _game_lines(game),
+                game_url(game),
+            )
+        deliver(registration.user, build)

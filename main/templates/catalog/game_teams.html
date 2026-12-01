@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Команды" %}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}">{% translate "Главная" %}</a></li>
+    <li class="breadcrumb-item"><a href="{% url 'game_detail' game.id %}">{{ game.name }}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{% translate "Команды" %}</li>
+  </ol>
+</nav>
+
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+  <div>
+    <h1 class="h3 mb-1"><i class="bi bi-people-fill me-2"></i>{% translate "Команды" %}</h1>
+    <div class="text-muted">{{ game.name }}, {{ game.date|date:"d.m.Y" }}</div>
+  </div>
+  <div>
+    {% if game.teams_published %}
+      <span class="badge bg-success me-2">{% translate "Опубликовано" %}</span>
+    {% else %}
+      <span class="badge bg-secondary me-2">{% translate "Черновик: игроки не видят" %}</span>
+    {% endif %}
+  </div>
+</div>
+
+{% for message in messages %}
+  <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}" role="alert">{{ message }}</div>
+{% endfor %}
+
+<div class="row g-4">
+  <!-- Команды -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h2 class="h5">{% translate "Команды игры" %}</h2>
+        {% if teams %}
+          <ul class="list-group list-group-flush mb-3">
+            {% for item in teams %}
+              <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <span>
+                  <span style="display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid #adb5bd; background: {{ item.team.css_color }};"></span>
+                  {{ item.team.name }} <span class="badge bg-secondary">{{ item.count }}</span>
+                </span>
+                <form method="post" class="m-0">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="delete_team">
+                  <input type="hidden" name="team_id" value="{{ item.team.id }}">
+                  <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="{% translate 'Удалить команду' %}"
+                          title="{% translate 'Удалить команду' %}"><i class="bi bi-trash"></i></button>
+                </form>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <form method="post" class="mb-3">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_defaults">
+            <button type="submit" class="btn btn-primary w-100">{% translate "Создать красных и синих" %}</button>
+          </form>
+        {% endif %}
+
+        <form method="post" class="row g-2">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_team">
+          <div class="col-12">
+            <input type="text" name="name" class="form-control" maxlength="50" required placeholder="{% translate 'Название новой команды' %}">
+          </div>
+          <div class="col-8">
+            <select name="color" class="form-select">
+              {% for value, label in colors %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-4">
+            <button type="submit" class="btn btn-outline-primary w-100">{% translate "Добавить" %}</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body d-grid gap-2">
+        <form method="post" class="m-0">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="shuffle">
+          <button type="submit" class="btn btn-outline-secondary w-100"
+                  {% if not teams %}disabled{% endif %}>
+            <i class="bi bi-shuffle me-1"></i>{% translate "Распределить случайно" %}
+          </button>
+        </form>
+        <form method="post" class="m-0">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="clear">
+          <button type="submit" class="btn btn-outline-secondary w-100">{% translate "Очистить распределение" %}</button>
+        </form>
+        <form method="post" class="m-0">
+          {% csrf_token %}
+          {% if game.teams_published %}
+            <input type="hidden" name="action" value="unpublish">
+            <button type="submit" class="btn btn-warning w-100">{% translate "Скрыть команды от игроков" %}</button>
+          {% else %}
+            <input type="hidden" name="action" value="publish">
+            <button type="submit" class="btn btn-success w-100">
+              <i class="bi bi-megaphone me-1"></i>{% translate "Опубликовать команды" %}
+            </button>
+          {% endif %}
+        </form>
+        <small class="text-muted">{% translate "При публикации игроки получат уведомление со своей командой." %}</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- Распределение -->
+  <div class="col-lg-8">
+    {% if participants %}
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="assign">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h2 class="h5 mb-0">{% translate "Участники" %}</h2>
+          <span class="text-muted small">{% blocktranslate with num=unassigned %}Без команды: {{ num }}{% endblocktranslate %}</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle bg-white">
+            <thead>
+              <tr>
+                <th>{% translate "Игрок" %}</th>
+                <th>{% translate "Позывной" %}</th>
+                <th style="width: 220px;">{% translate "Команда" %}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for reg in participants %}
+                <tr>
+                  <td>{{ reg.last_name }} {{ reg.first_name }}</td>
+                  <td>{{ reg.callsign|default:"—" }}</td>
+                  <td>
+                    <select class="form-select form-select-sm" name="team_{{ reg.id }}" {% if not teams %}disabled{% endif %}>
+                      <option value="">{% translate "Без команды" %}</option>
+                      {% for item in teams %}
+                        <option value="{{ item.team.id }}" {% if reg.team_id == item.team.id %}selected{% endif %}>{{ item.team.name }}</option>
+                      {% endfor %}
+                    </select>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <button type="submit" class="btn btn-primary" {% if not teams %}disabled{% endif %}>
+          <i class="bi bi-save me-1"></i>{% translate "Сохранить распределение" %}
+        </button>
+      </form>
+    {% else %}
+      <p class="text-muted">{% translate "Нет подтверждённых участников." %}</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="mt-4">
+  <a class="btn btn-outline-secondary" href="{% url 'game_detail' game.id %}">{% translate "Назад к игре" %}</a>
+</div>
+{% endblock %}

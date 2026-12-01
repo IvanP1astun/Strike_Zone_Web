@@ -177,6 +177,11 @@
         <a class="btn btn-light btn-sm" href="{% url 'game_ics' game.id %}">
           <i class="bi bi-calendar-plus me-1"></i>{% translate "В календарь" %}
         </a>
+        {% if can_manage_teams %}
+          <a class="btn btn-light btn-sm ms-1" href="{% url 'game_teams' game.id %}">
+            <i class="bi bi-people-fill me-1"></i>{% translate "Команды" %}
+          </a>
+        {% endif %}
         {% if can_mark_attendance %}
           <a class="btn btn-warning btn-sm ms-1" href="{% url 'game_attendance' game.id %}">
             <i class="bi bi-person-check me-1"></i>{% translate "Отметить присутствие" %}
@@ -277,6 +282,12 @@
           <i class="bi bi-info-circle me-2"></i>
           {% translate "Вы уже зарегистрированы на эту игру. Измените статус ниже." %}
         </div>
+        {% if game.teams_published and user_registration.team %}
+          <div class="alert alert-primary d-flex align-items-center gap-2">
+            <span style="display: inline-block; width: 16px; height: 16px; border-radius: 50%; border: 1px solid #adb5bd; background: {{ user_registration.team.css_color }};"></span>
+            {% blocktranslate with team=user_registration.team.name %}Ваша команда: {{ team }}{% endblocktranslate %}
+          </div>
+        {% endif %}
         {% if user_registration.is_waitlisted %}
           <div class="alert alert-warning">
             <i class="bi bi-hourglass-split me-2"></i>
@@ -419,6 +430,29 @@
 
   <!-- Список участников -->
   <div class="col-lg-7">
+    {% if teams %}
+      <div class="registrations-list mb-4">
+        <h4 class="mb-3"><i class="bi bi-people-fill me-2"></i>{% translate "Команды" %}</h4>
+        <div class="row g-3">
+          {% for team in teams %}
+            <div class="col-12 col-md-6">
+              <div class="card h-100" style="border-top: 4px solid {{ team.css_color }};">
+                <div class="card-body">
+                  <h5 class="card-title">{{ team.name }}
+                    <span class="badge bg-secondary">{{ team.members.all|length }}</span>
+                  </h5>
+                  <ul class="list-unstyled mb-0">
+                    {% for member in team.members.all %}
+                      <li>{% if member.callsign %}{{ member.callsign }}{% else %}{{ member.last_name }} {{ member.first_name }}{% endif %}</li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
     <div class="registrations-list">
       <h4 class="mb-3">{% blocktranslate with num=registrations.count %}👥 Участники ({{ num }}){% endblocktranslate %}</h4>
       
