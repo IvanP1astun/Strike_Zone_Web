@@ -181,6 +181,12 @@ The workflow in `.github/workflows/deploy.yml` runs on every push to `main` and 
    server through Tailscale, pulls the latest code over SSH, rebuilds the containers with Docker Compose and applies migrations.
 3. **notify-telegram** (only on `main`): reports the deployment result to a Telegram chat.
 
+A second workflow, `.github/workflows/quality.yml`, runs on pull requests, on `main` and **every Monday** (new vulnerabilities appear without any code change):
+
+- **Dependency audit**: `pip-audit` checks `requirements.txt` against the known-vulnerability database.
+- **Docker image**: builds the image (without pushing it), checks that the application runs as an unprivileged user (UID 10001) and scans the image with Trivy for fixable HIGH/CRITICAL vulnerabilities.
+- Test **coverage** is measured in the `tests` job (`pytest --cov`, settings in `.coveragerc`); the table is shown in the job summary and `coverage.xml` is saved as an artifact.
+
 Required repository secrets: `DOCKER_USERNAME`, `DOCKER_PASSWORD`, `TAILSCALE_AUTHKEY`, `SSH_PRIVATE_KEY`,
 `SERVER_HOST`, `SERVER_USER`, `TELEGRAM_CHAT_ID`, `TELEGRAM_TOKEN`.
 
