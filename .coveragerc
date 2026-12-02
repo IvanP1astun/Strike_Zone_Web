@@ -1,0 +1,21 @@
+[run]
+source =
+    main
+    users
+    api
+    strikezoneweb
+omit =
+    */migrations/*
+    */tests/*
+    */tests.py
+    */management/commands/__init__.py
+    strikezoneweb/wsgi.py
+    strikezoneweb/asgi.py
+
+[report]
+show_missing = True
+skip_empty = True
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:
+    raise NotImplementedError

@@ -1,0 +1,55 @@
+name: Security and image checks
+
+# Not part of the deploy pipeline: a new vulnerability in a dependency can appear
+# without any change in the code, so this also runs once a week.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    name: Dependency audit (pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pip-audit
+        run: python -m pip install pip-audit
+      - name: Audit runtime dependencies
+        run: pip-audit -r requirements.txt
+
+  docker-image:
+    name: Docker image (build, non-root check, Trivy)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the image (not pushed)
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          load: true
+          push: false
+          tags: strikezone-web:ci
+      - name: The application must not run as root
+        run: |
+          uid="$(docker run --rm strikezone-web:ci id -u)"
+          echo "The container user id is $uid"
+          test "$uid" = "10001"
+      - name: Scan the image for vulnerabilities (Trivy)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: strikezone-web:ci
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "1"
