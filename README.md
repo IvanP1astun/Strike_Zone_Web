@@ -145,6 +145,25 @@ Rules for new text: in templates use `{% translate "..." %}` or `{% blocktransla
 `gettext_lazy` (models, forms, class-level code) or `gettext` (inside views). To add a language, add it to
 `LANGUAGES` in `strikezoneweb/settings.py` and in `scripts/translations.py`.
 
+## Backups
+
+Scripts in `scripts/` (run on the server, next to `docker-compose.yml`):
+
+| Script | What it does |
+|---|---|
+| `scripts/backup.sh` | Dumps the PostgreSQL database (`pg_dump`, gzip) and archives `media/` into `backups/`. A truncated or failed dump is never saved, so it cannot replace a good copy. Copies older than `BACKUP_KEEP_DAYS` (default 14) are deleted. Files are readable only by their owner. |
+| `scripts/verify_backup.sh [file]` | Proves that a copy can be restored: loads it into a temporary database next to the real one, checks the tables and the Django migrations table, then drops it. The real database is not touched. Defaults to the newest copy. |
+| `scripts/restore.sh <file> [--yes]` | Replaces the database with a copy (asks for confirmation, stops the `web` container during the restore). Media: `tar -xzf backups/media-....tar.gz`. |
+
+Example crontab (a backup every night at 03:00, a restore check on Sundays):
+
+```cron
+0 3 * * *  cd /home/USER/Strike_Zone_Web && scripts/backup.sh >> backups/backup.log 2>&1
+30 3 * * 0 cd /home/USER/Strike_Zone_Web && scripts/verify_backup.sh >> backups/backup.log 2>&1
+```
+
+Keep at least one copy **off the server** (another machine or cloud storage, for example `rsync -a backups/ user@host:/path/` or `rclone copy backups remote:strikezone`): a backup on the same disk does not survive the loss of the server. `backups/` is excluded from git and from the Docker image. The scripts are covered by tests that run them against a fake `docker` command.
+
 ## Security and HTTPS
 
 - **Container runs as an unprivileged user.** `docker-entrypoint.sh` starts as root only to fix the owner of the mounted `media`, `staticfiles` and `logs` directories, then drops to the `app` user (UID 10001) with `setpriv`; gunicorn never runs as root.
@@ -175,6 +194,7 @@ Required repository secrets: `DOCKER_USERNAME`, `DOCKER_PASSWORD`, `TAILSCALE_AU
 │   └── tests/                # pytest tests (auth, forms, models, views, notifications)
 ├── locale/                   # Translations (en, ja): django.po sources and compiled django.mo
 ├── scripts/translations.py   # extract / compile / check translations (no gettext needed)
+├── scripts/backup.sh, restore.sh, verify_backup.sh   # database and media backups
 ├── strikezoneweb/            # Project settings, URLs, WSGI/ASGI
 ├── nginx.conf                # Nginx configuration (static, media, proxy to Gunicorn)
 ├── Dockerfile
