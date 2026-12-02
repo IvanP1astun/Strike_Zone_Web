@@ -19,6 +19,9 @@ COPY requirements.txt .
 # Устанавливаем Python-зависимости
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Непривилегированный пользователь, от имени которого работает приложение
+RUN useradd --system --uid 10001 --user-group --no-create-home app
+
 # Копируем весь проект
 COPY . .
 
@@ -29,8 +32,14 @@ RUN mkdir -p /app/staticfiles /app/media /app/logs
 # в образ он не попадает; реальный ключ передаётся при запуске контейнера)
 RUN SECRET_KEY=build-time-placeholder python manage.py collectstatic --noinput
 
+# Точка входа исправляет владельца примонтированных папок и снижает привилегии до app
+RUN chmod +x /app/docker-entrypoint.sh \
+    && chown -R app:app /app/staticfiles /app/media /app/logs
+
 # Открываем порт
 EXPOSE 8000
+
+ENTRYPOINT ["/app/docker-entrypoint.sh"]
 
 # Запускаем приложение с Gunicorn
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "strikezoneweb.wsgi:application"]

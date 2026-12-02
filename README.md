@@ -145,6 +145,13 @@ Rules for new text: in templates use `{% translate "..." %}` or `{% blocktransla
 `gettext_lazy` (models, forms, class-level code) or `gettext` (inside views). To add a language, add it to
 `LANGUAGES` in `strikezoneweb/settings.py` and in `scripts/translations.py`.
 
+## Security and HTTPS
+
+- **Container runs as an unprivileged user.** `docker-entrypoint.sh` starts as root only to fix the owner of the mounted `media`, `staticfiles` and `logs` directories, then drops to the `app` user (UID 10001) with `setpriv`; gunicorn never runs as root.
+- **HTTPS mode** is switched on with `USE_HTTPS=True`: secure session and CSRF cookies, redirect from HTTP to HTTPS (the `/health/` check is exempt), HSTS, and trust in `X-Forwarded-Proto` from the proxy. Put the site origin in `CSRF_TRUSTED_ORIGINS` (`https://example.com`). HSTS starts at one hour (`SECURE_HSTS_SECONDS=3600`); raise it to `31536000` after you have checked that everything works over HTTPS. It is off by default so a plain-HTTP setup keeps working.
+- **Always on:** `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: same-origin`, `HttpOnly` and `SameSite=Lax` cookies; nginx adds the same headers, hides its version and keeps `X-Forwarded-Proto` from an HTTPS proxy in front of it. TLS itself is not terminated by the bundled nginx: use a proxy/load balancer or add certificates to `nginx.conf`.
+- CI runs `python manage.py check --deploy --fail-level WARNING` with the HTTPS settings enabled, so a regression in the security settings fails the build.
+
 ## CI/CD
 
 The workflow in `.github/workflows/deploy.yml` runs on every push to `main` and on pull requests:
