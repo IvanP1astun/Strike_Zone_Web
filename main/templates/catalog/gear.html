@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load i18n %}
+{% block title %}{% translate "Моё снаряжение" %}{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item"><a href="{% url 'home' %}">{% translate "Главная" %}</a></li>
+    <li class="breadcrumb-item active" aria-current="page">{% translate "Моё снаряжение" %}</li>
+  </ol>
+</nav>
+
+<h1 class="h2 mb-4"><i class="bi bi-bullseye me-2"></i>{% translate "Моё снаряжение" %}</h1>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <h2 class="h5 mb-3">{% translate "Добавить оружие" %}</h2>
+    <form method="post" class="row g-2">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_gear">
+      <div class="col-md-4"><input type="text" name="name" maxlength="100" class="form-control" placeholder="{% translate 'Название, например M4A1' %}" required></div>
+      <div class="col-md-3">
+        <select name="kind" class="form-select">
+          {% for value, label in kinds %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3"><input type="text" name="notes" maxlength="200" class="form-control" placeholder="{% translate 'Заметки (необязательно)' %}"></div>
+      <div class="col-md-2"><button type="submit" class="btn btn-primary w-100">{% translate "Добавить" %}</button></div>
+    </form>
+  </div>
+</div>
+
+{% for item in items %}
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-start">
+      <div>
+        <h2 class="h5 mb-0">{{ item.name }}</h2>
+        <small class="text-muted">{{ item.get_kind_display }}{% if item.notes %} · {{ item.notes }}{% endif %}</small>
+      </div>
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="delete_gear">
+        <input type="hidden" name="gear_id" value="{{ item.id }}">
+        <button type="submit" class="btn btn-outline-danger btn-sm">{% translate "Удалить" %}</button>
+      </form>
+    </div>
+
+    {% with last=item.measurements.all.0 %}
+      {% if last %}
+        <p class="mt-3 mb-2">
+          {% blocktranslate with energy=last.energy_joules ms=last.velocity_ms fps=last.velocity_fps weight=last.bb_weight_g %}Последний замер: <strong>{{ energy }} Дж</strong> ({{ ms }} м/с, {{ fps }} fps, шар {{ weight }} г){% endblocktranslate %}
+        </p>
+      {% else %}
+        <p class="mt-3 mb-2 text-muted">{% translate "Замеров пока нет." %}</p>
+      {% endif %}
+    {% endwith %}
+
+    {% if item.measurements.all %}
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr>
+          <th>{% translate "Дата" %}</th><th>{% translate "м/с" %}</th><th>fps</th>
+          <th>{% translate "Шар, г" %}</th><th>{% translate "Дж" %}</th><th>{% translate "Примечание" %}</th><th></th>
+        </tr></thead>
+        <tbody>
+        {% for m in item.measurements.all %}
+          <tr>
+            <td>{{ m.measured_at|date:"d.m.Y" }}</td><td>{{ m.velocity_ms }}</td><td>{{ m.velocity_fps }}</td>
+            <td>{{ m.bb_weight_g }}</td><td><strong>{{ m.energy_joules }}</strong></td><td>{{ m.note }}</td>
+            <td>
+              <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="delete_measurement">
+                <input type="hidden" name="measurement_id" value="{{ m.id }}">
+                <button type="submit" class="btn btn-link btn-sm text-danger p-0">{% translate "Удалить" %}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    <form method="post" class="row g-2 mt-1">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="add_measurement">
+      <input type="hidden" name="gear_id" value="{{ item.id }}">
+      <div class="col-6 col-md-2"><input type="text" inputmode="decimal" name="velocity" class="form-control" placeholder="{% translate 'Скорость' %}" required></div>
+      <div class="col-6 col-md-1">
+        <select name="unit" class="form-select"><option value="ms">{% translate "м/с" %}</option><option value="fps">fps</option></select>
+      </div>
+      <div class="col-6 col-md-2"><input type="text" inputmode="decimal" name="weight" class="form-control" placeholder="{% translate 'Шар, г' %}" required></div>
+      <div class="col-6 col-md-2"><input type="date" name="measured_at" max="{{ today|date:'Y-m-d' }}" value="{{ today|date:'Y-m-d' }}" class="form-control"></div>
+      <div class="col-6 col-md-3"><input type="text" name="note" maxlength="100" class="form-control" placeholder="{% translate 'Примечание' %}"></div>
+      <div class="col-6 col-md-2"><button type="submit" class="btn btn-outline-primary w-100">{% translate "Добавить замер" %}</button></div>
+    </form>
+  </div>
+</div>
+{% empty %}
+<p class="text-muted">{% translate "Вы ещё не добавили оружие." %}</p>
+{% endfor %}
+{% endblock %}
