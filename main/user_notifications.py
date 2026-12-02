@@ -244,3 +244,28 @@ def notify_teams_published(game):
                 game_url(game),
             )
         deliver(registration.user, build)
+
+
+def notify_news_published(news_id):
+    """A news item was published: tell the subscribers (opt-in in the profile)."""
+    from django.contrib.auth import get_user_model
+    from .models import News
+
+    news = News.objects.filter(pk=news_id, is_published=True).first()
+    if news is None:
+        return 0
+    base = getattr(settings, 'SITE_URL', '')
+    url = base + reverse('home') if base else ''
+    excerpt = ' '.join(news.content.split())
+    if len(excerpt) > 200:
+        excerpt = excerpt[:200].rstrip() + '…'
+    users = get_user_model().objects.filter(
+        profile__notify_news=True, is_active=True
+    ).exclude(pk=news.author_id).select_related('profile')
+    sent = 0
+    for user in users:
+        def build():
+            return (_('Новость: %(title)s') % {'title': news.title}, [excerpt], url)
+        if deliver(user, build):
+            sent += 1
+    return sent
