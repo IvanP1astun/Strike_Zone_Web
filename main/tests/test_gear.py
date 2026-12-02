@@ -79,7 +79,7 @@ def test_add_measurement_in_ms(logged, owner):
     assert measurement.bb_weight_g == Decimal('0.20')
     assert measurement.measured_at == timezone.localdate()
     page = logged.get(reverse(URL)).content.decode()
-    assert '1.01' in page
+    assert '1,01' in page or '1.01' in page  # decimal separator depends on the locale
 
 
 def test_add_measurement_in_fps(logged, owner):
