@@ -18,6 +18,7 @@ Test deployment: <https://szw.tailf3363e.ts.net/>
 - **Catalog search and favorites.** Every catalog section has search, price range, in-stock/upcoming filter and sorting (GET parameters, broken values are ignored). Logged-in users can add guns, accessories, equipment and 3D modules to favorites with the heart button; they are listed on the "Favorites" page.
 - **Teams (sides).** An organizer with the "can add games" permission creates teams on the game page ("Teams"), assigns confirmed players by hand or shuffles them evenly, and publishes the result. Players then see their team on the game page and get a notification.
 - **Report, comments and rating.** An organizer writes a report on the game page; logged-in users leave comments (the author or an organizer can delete them); players marked as attended give the game a rating from 1 to 5, the average is shown on the page.
+- **Game photos.** Organizers and players marked as attended upload photos to a game (JPEG/PNG/WebP, up to 10 MB). Images are downscaled to 1600 px and stripped of metadata (EXIF, GPS); the uploader or an organizer can delete a photo.
 - **Participant list.** Per-game list with a status filter and search by first name, last name, callsign or phone number.
 - **Player profiles.** Avatar, callsign and contact details.
 - **Roles.** Regular players, a `moderators` group (created by a management command) and staff.

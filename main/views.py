@@ -1,4 +1,6 @@
 import calendar as calendar_module
+import io
+import uuid
 import hmac
 import json
 import logging
@@ -44,6 +46,7 @@ from .models import (
     GameTeam,
     GameComment,
     GameRating,
+    GamePhoto,
     Profile,
 )
 
@@ -439,6 +442,9 @@ def game_detail(request, game_id):
             "rating_summary": _rating_summary(game),
             "my_rating": _my_rating(request.user, game),
             "can_rate": _can_rate(request.user, game),
+            "photos": game.photos.all(),
+            "can_upload_photo": _can_upload_photo(request.user, game),
+            "can_moderate": request.user.has_perm("main.can_add_game"),
             "teams": _published_teams(game),
             "can_mark_attendance": (
                 request.user.has_perm("main.can_add_game")
@@ -845,6 +851,92 @@ def game_rate(request, game_id):
         )
         messages.success(request, _("Спасибо за оценку!"))
     return redirect("game_detail", game_id=game.id)
+
+
+# =============================================
+# ФОТО С ИГРЫ
+# =============================================
+
+PHOTO_FORMATS = {"JPEG": "jpg", "PNG": "png", "WEBP": "webp"}
+PHOTO_MAX_SIZE = 1600
+PHOTO_MAX_BYTES = 10 * 1024 * 1024
+PHOTOS_PER_USER = 20
+
+
+def _can_upload_photo(user, game):
+    """Загружать фото могут организаторы и отмеченные как пришедшие игроки."""
+    if not user.is_authenticated:
+        return False
+    if user.has_perm("main.can_add_game"):
+        return True
+    return _can_rate(user, game)
+
+
+def _prepare_photo(uploaded):
+    """Проверяет картинку, уменьшает её и убирает метаданные (EXIF, геоданные).
+
+    Возвращает ContentFile или None, если файл не подходит.
+    """
+    from django.core.files.base import ContentFile
+    from PIL import Image, ImageOps
+
+    if uploaded.size > PHOTO_MAX_BYTES:
+        return None
+    try:
+        with Image.open(uploaded) as probe:
+            probe.verify()
+        uploaded.seek(0)
+        image = Image.open(uploaded)
+        file_format = image.format
+        if file_format not in PHOTO_FORMATS:
+            return None
+        image = ImageOps.exif_transpose(image)
+        image.thumbnail((PHOTO_MAX_SIZE, PHOTO_MAX_SIZE))
+        if file_format == "JPEG" and image.mode != "RGB":
+            image = image.convert("RGB")
+        buffer = io.BytesIO()
+        options = {"quality": 85} if file_format in ("JPEG", "WEBP") else {}
+        image.save(buffer, format=file_format, **options)
+    except Exception:  # broken or unsupported file
+        return None
+    name = "%s.%s" % (uuid.uuid4().hex, PHOTO_FORMATS[file_format])
+    return ContentFile(buffer.getvalue(), name=name)
+
+
+@login_required
+@require_POST
+def game_photo_add(request, game_id):
+    game = get_object_or_404(AirsoftGame, id=game_id)
+    if not _can_upload_photo(request.user, game):
+        raise PermissionDenied
+    if game.photos.filter(uploaded_by=request.user).count() >= PHOTOS_PER_USER:
+        messages.error(request, _("Достигнут лимит фотографий для этой игры."))
+        return redirect("game_detail", game_id=game.id)
+    uploaded = request.FILES.get("image")
+    content = _prepare_photo(uploaded) if uploaded else None
+    if content is None:
+        messages.error(request, _("Загрузите картинку JPEG, PNG или WebP размером до 10 МБ."))
+    else:
+        GamePhoto.objects.create(
+            game=game,
+            uploaded_by=request.user,
+            image=content,
+            caption=request.POST.get("caption", "").strip()[:140],
+        )
+        messages.success(request, _("Фото добавлено."))
+    return redirect("game_detail", game_id=game.id)
+
+
+@login_required
+@require_POST
+def game_photo_delete(request, photo_id):
+    photo = get_object_or_404(GamePhoto, id=photo_id)
+    game_id = photo.game_id
+    if photo.uploaded_by_id != request.user.id and not request.user.has_perm("main.can_add_game"):
+        raise PermissionDenied
+    photo.delete()
+    messages.success(request, _("Фото удалено."))
+    return redirect("game_detail", game_id=game_id)
 
 
 # =============================================
