@@ -54,6 +54,8 @@ def _event_lines(game, url, host, stamp):
     ]
     if game.location:
         lines.append('LOCATION:%s' % escape_text(game.location))
+    if game.has_coordinates:
+        lines.append('GEO:%s;%s' % (format(game.latitude, 'f'), format(game.longitude, 'f')))
     lines.append('END:VEVENT')
     return lines
 
