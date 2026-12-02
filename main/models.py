@@ -1,3 +1,4 @@
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
@@ -335,6 +336,11 @@ class AirsoftGame(models.Model):
         ('finished', _('Завершена')),
         ('archived', _('Архивирована')),
     ]
+
+    report = models.TextField(blank=True, verbose_name=_('Отчёт об игре'))
+    report_updated_at = models.DateTimeField(
+        null=True, blank=True, verbose_name=_('Отчёт обновлён')
+    )
 
     status = models.CharField(
         max_length=20,
@@ -848,3 +854,54 @@ def create_groups():
     )
     organizer_group.permissions.add(view_profile_permission)
     return organizer_group
+
+
+class GameComment(models.Model):
+    """Комментарий к игре."""
+
+    game = models.ForeignKey(
+        'AirsoftGame', on_delete=models.CASCADE,
+        related_name='comments', verbose_name=_('Игра'),
+    )
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE,
+        related_name='game_comments', verbose_name=_('Автор'),
+    )
+    text = models.TextField(max_length=2000, verbose_name=_('Текст'))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Создан'))
+
+    class Meta:
+        ordering = ['created_at', 'id']
+        verbose_name = _('Комментарий')
+        verbose_name_plural = _('Комментарии')
+
+    def __str__(self):
+        return '%s: %s' % (self.user, self.text[:30])
+
+
+class GameRating(models.Model):
+    """Оценка игры от 1 до 5 (ставят те, кто был на игре)."""
+
+    game = models.ForeignKey(
+        'AirsoftGame', on_delete=models.CASCADE,
+        related_name='ratings', verbose_name=_('Игра'),
+    )
+    user = models.ForeignKey(
+        User, on_delete=models.CASCADE,
+        related_name='game_ratings', verbose_name=_('Игрок'),
+    )
+    value = models.PositiveSmallIntegerField(
+        validators=[MinValueValidator(1), MaxValueValidator(5)],
+        verbose_name=_('Оценка'),
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Создана'))
+
+    class Meta:
+        verbose_name = _('Оценка игры')
+        verbose_name_plural = _('Оценки игр')
+        constraints = [
+            models.UniqueConstraint(fields=['game', 'user'], name='unique_rating_per_user_game'),
+        ]
+
+    def __str__(self):
+        return '%s: %s' % (self.game, self.value)
