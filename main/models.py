@@ -378,7 +378,6 @@ class AirsoftGame(models.Model):
         verbose_name=_('Дата архивации')
     )
 
-
     @property
     def has_coordinates(self):
         return self.latitude is not None and self.longitude is not None
