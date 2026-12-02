@@ -244,6 +244,12 @@ msgstr "Game rating"
 msgid "Оценки игр"
 msgstr "Game ratings"
 
+msgid "Фото игры"
+msgstr "Game photo"
+
+msgid "Фото игр"
+msgstr "Game photos"
+
 msgid "Автор"
 msgstr "Author"
 
@@ -451,6 +457,18 @@ msgstr "Rating"
 msgid "Создана"
 msgstr "Created"
 
+msgid "Загрузил"
+msgstr "Uploaded by"
+
+msgid "Фото"
+msgstr "Photo"
+
+msgid "Подпись"
+msgstr "Caption"
+
+msgid "Загружено"
+msgstr "Uploaded"
+
 msgid "Хронограф"
 msgstr "Chronograph"
 
@@ -505,6 +523,18 @@ msgstr "How the game went, results, thanks"
 msgid "Сохранить отчёт"
 msgstr "Save report"
 
+msgid "Удалить"
+msgstr "Delete"
+
+msgid "Фотографий пока нет."
+msgstr "No photos yet."
+
+msgid "Подпись (необязательно)"
+msgstr "Caption (optional)"
+
+msgid "Загрузить"
+msgstr "Upload"
+
 msgid "⭐ Оценка игры"
 msgstr "⭐ Game rating"
 
@@ -517,9 +547,6 @@ msgstr "Rate"
 msgid "Оценить игру могут игроки, которые на ней были."
 msgstr "Only players who attended can rate the game."
 
-msgid "Удалить"
-msgstr "Delete"
-
 msgid "Комментариев пока нет."
 msgstr "No comments yet."
 
@@ -531,6 +558,9 @@ msgstr "Send"
 
 msgid "Обновлён: %(when)s"
 msgstr "Updated: %(when)s"
+
+msgid "📷 Фото (%(num)s)"
+msgstr "📷 Photos (%(num)s)"
 
 msgid "Средняя оценка: %(avg)s из 5 (оценок: %(num)s)"
 msgstr "Average rating: %(avg)s of 5 (ratings: %(num)s)"
@@ -1141,6 +1171,9 @@ msgstr "Telegram has been disconnected."
 msgid "Комментарий удалён."
 msgstr "Comment deleted."
 
+msgid "Фото удалено."
+msgstr "Photo deleted."
+
 msgid "Расписание, сценарии, регистрация на игры"
 msgstr "Schedule, scenarios, game registration"
 
@@ -1185,6 +1218,15 @@ msgstr "The rating must be from 1 to 5."
 
 msgid "Спасибо за оценку!"
 msgstr "Thanks for your rating!"
+
+msgid "Достигнут лимит фотографий для этой игры."
+msgstr "Photo limit for this game reached."
+
+msgid "Загрузите картинку JPEG, PNG или WebP размером до 10 МБ."
+msgstr "Upload a JPEG, PNG or WebP image up to 10 MB."
+
+msgid "Фото добавлено."
+msgstr "Photo added."
 
 msgid "Команды созданы."
 msgstr "Teams created."

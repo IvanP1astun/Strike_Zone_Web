@@ -905,3 +905,35 @@ class GameRating(models.Model):
 
     def __str__(self):
         return '%s: %s' % (self.game, self.value)
+
+
+class GamePhoto(models.Model):
+    """Фотография с игры."""
+
+    game = models.ForeignKey(
+        'AirsoftGame', on_delete=models.CASCADE,
+        related_name='photos', verbose_name=_('Игра'),
+    )
+    uploaded_by = models.ForeignKey(
+        User, on_delete=models.CASCADE,
+        related_name='game_photos', verbose_name=_('Загрузил'),
+    )
+    image = models.ImageField(upload_to='game_photos/', verbose_name=_('Фото'))
+    caption = models.CharField(max_length=140, blank=True, verbose_name=_('Подпись'))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Загружено'))
+
+    class Meta:
+        ordering = ['-created_at', '-id']
+        verbose_name = _('Фото игры')
+        verbose_name_plural = _('Фото игр')
+
+    def __str__(self):
+        return '%s: %s' % (self.game, self.caption or self.pk)
+
+
+@receiver(post_delete, sender=GamePhoto)
+def delete_photo_file(sender, instance, **kwargs):
+    """Удаляет файл с диска вместе с записью."""
+    if instance.image:
+        instance.image.delete(save=False)
+

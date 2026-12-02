@@ -9,6 +9,7 @@ from .models import (
     GameTeam,
     GameComment,
     GameRating,
+    GamePhoto,
     Gun,
     Catalog,
     AirsoftGame,
@@ -189,3 +190,9 @@ class GameCommentAdmin(admin.ModelAdmin):
 class GameRatingAdmin(admin.ModelAdmin):
     list_display = ['game', 'user', 'value']
     list_filter = ['value']
+
+
+@admin.register(GamePhoto)
+class GamePhotoAdmin(admin.ModelAdmin):
+    list_display = ['game', 'uploaded_by', 'caption', 'created_at']
+    search_fields = ['caption', 'game__name', 'uploaded_by__username']

@@ -23,6 +23,40 @@
     </div>
     {% endif %}
 
+    <div class="card mb-4" id="photos">
+      <div class="card-body">
+        <h4 class="mb-3">{% blocktranslate with num=photos|length %}📷 Фото ({{ num }}){% endblocktranslate %}</h4>
+        {% if photos %}
+        <div class="row g-2 mb-3">
+          {% for photo in photos %}
+          <div class="col-6 col-md-4">
+            <a href="{{ photo.image.url }}" target="_blank" rel="noopener">
+              <img src="{{ photo.image.url }}" alt="{{ photo.caption|default:game.name }}" class="img-fluid rounded" style="aspect-ratio: 4/3; object-fit: cover; width: 100%;" loading="lazy">
+            </a>
+            {% if photo.caption %}<small class="d-block text-muted">{{ photo.caption }}</small>{% endif %}
+            {% if photo.uploaded_by_id == user.id or can_moderate %}
+            <form method="post" action="{% url 'game_photo_delete' photo.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-link btn-sm text-danger p-0">{% translate "Удалить" %}</button>
+            </form>
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+          <p class="text-muted">{% translate "Фотографий пока нет." %}</p>
+        {% endif %}
+        {% if can_upload_photo %}
+        <form method="post" action="{% url 'game_photo_add' game.id %}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2">
+          {% csrf_token %}
+          <input type="file" name="image" accept="image/jpeg,image/png,image/webp" class="form-control w-auto" required>
+          <input type="text" name="caption" maxlength="140" class="form-control w-auto" placeholder="{% translate 'Подпись (необязательно)' %}">
+          <button type="submit" class="btn btn-primary btn-sm">{% translate "Загрузить" %}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
     <div class="card mb-4">
       <div class="card-body">
         <h4 class="mb-3">{% translate "⭐ Оценка игры" %}</h4>
