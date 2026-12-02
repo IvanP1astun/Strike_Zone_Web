@@ -10,6 +10,8 @@ from .models import (
     GameComment,
     GameRating,
     GamePhoto,
+    PlayerGear,
+    ChronoMeasurement,
     Gun,
     Catalog,
     AirsoftGame,
@@ -196,3 +198,16 @@ class GameRatingAdmin(admin.ModelAdmin):
 class GamePhotoAdmin(admin.ModelAdmin):
     list_display = ['game', 'uploaded_by', 'caption', 'created_at']
     search_fields = ['caption', 'game__name', 'uploaded_by__username']
+
+
+class ChronoMeasurementInline(admin.TabularInline):
+    model = ChronoMeasurement
+    extra = 0
+
+
+@admin.register(PlayerGear)
+class PlayerGearAdmin(admin.ModelAdmin):
+    list_display = ['name', 'owner', 'kind']
+    list_filter = ['kind']
+    search_fields = ['name', 'owner__username']
+    inlines = [ChronoMeasurementInline]

@@ -1,6 +1,7 @@
 import calendar as calendar_module
 import io
 import uuid
+from decimal import Decimal, InvalidOperation
 import hmac
 import json
 import logging
@@ -47,6 +48,8 @@ from .models import (
     GameComment,
     GameRating,
     GamePhoto,
+    PlayerGear,
+    ChronoMeasurement,
     Profile,
 )
 
@@ -937,6 +940,106 @@ def game_photo_delete(request, photo_id):
     photo.delete()
     messages.success(request, _("Фото удалено."))
     return redirect("game_detail", game_id=game_id)
+
+
+# =============================================
+# СНАРЯЖЕНИЕ ИГРОКА И ЗАМЕРЫ ХРОНОГРАФА
+# =============================================
+
+GEAR_PER_USER = 30
+FPS_TO_MS = Decimal("0.3048")
+
+
+def _to_decimal(value):
+    try:
+        number = Decimal(str(value).strip().replace(",", "."))
+    except (InvalidOperation, ValueError):
+        return None
+    return number if number.is_finite() else None
+
+
+def _handle_gear_action(request):
+    action = request.POST.get("action")
+    mine = PlayerGear.objects.filter(owner=request.user)
+
+    if action == "add_gear":
+        name = request.POST.get("name", "").strip()[:100]
+        kind = request.POST.get("kind", "")
+        if not name:
+            messages.error(request, _("Укажите название."))
+        elif kind not in dict(PlayerGear.KIND_CHOICES):
+            messages.error(request, _("Выберите тип оружия."))
+        elif mine.count() >= GEAR_PER_USER:
+            messages.error(request, _("Достигнут лимит снаряжения."))
+        else:
+            PlayerGear.objects.create(
+                owner=request.user, name=name, kind=kind,
+                notes=request.POST.get("notes", "").strip()[:200],
+            )
+            messages.success(request, _("Оружие добавлено."))
+
+    elif action == "delete_gear":
+        item = mine.filter(pk=_to_int(request.POST.get("gear_id"))).first()
+        if item:
+            item.delete()
+            messages.success(request, _("Оружие удалено."))
+
+    elif action == "add_measurement":
+        item = mine.filter(pk=_to_int(request.POST.get("gear_id"))).first()
+        velocity = _to_decimal(request.POST.get("velocity"))
+        weight = _to_decimal(request.POST.get("weight"))
+        if item is None:
+            return
+        if request.POST.get("unit") == "fps" and velocity is not None:
+            velocity = velocity * FPS_TO_MS
+        if velocity is None or not Decimal("1") <= velocity <= Decimal("400"):
+            messages.error(request, _("Скорость должна быть от 1 до 400 м/с."))
+        elif weight is None or not Decimal("0.05") <= weight <= Decimal("2"):
+            messages.error(request, _("Вес шара должен быть от 0,05 до 2 г."))
+        else:
+            measured_at = timezone.localdate()
+            raw_date = request.POST.get("measured_at", "")
+            if raw_date:
+                try:
+                    measured_at = date.fromisoformat(raw_date)
+                except ValueError:
+                    messages.error(request, _("Некорректная дата."))
+                    return
+                if measured_at > timezone.localdate():
+                    messages.error(request, _("Дата замера не может быть в будущем."))
+                    return
+            ChronoMeasurement.objects.create(
+                gear=item,
+                velocity_ms=velocity.quantize(Decimal("0.1")),
+                bb_weight_g=weight.quantize(Decimal("0.01")),
+                measured_at=measured_at,
+                note=request.POST.get("note", "").strip()[:100],
+            )
+            messages.success(request, _("Замер добавлен."))
+
+    elif action == "delete_measurement":
+        ChronoMeasurement.objects.filter(
+            pk=_to_int(request.POST.get("measurement_id")), gear__owner=request.user
+        ).delete()
+        messages.success(request, _("Замер удалён."))
+
+
+@login_required
+def gear(request):
+    """Страница «Моё снаряжение»: оружие и замеры хронографа."""
+    if request.method == "POST":
+        _handle_gear_action(request)
+        return redirect("gear")
+    items = PlayerGear.objects.filter(owner=request.user).prefetch_related("measurements")
+    return render(
+        request,
+        "catalog/gear.html",
+        {
+            "items": items,
+            "kinds": PlayerGear.KIND_CHOICES,
+            "today": timezone.localdate(),
+        },
+    )
 
 
 # =============================================

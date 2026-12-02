@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.fields import GenericForeignKey
@@ -936,3 +938,78 @@ def delete_photo_file(sender, instance, **kwargs):
     """Удаляет файл с диска вместе с записью."""
     if instance.image:
         instance.image.delete(save=False)
+
+
+class PlayerGear(models.Model):
+    """Привод или другое оружие игрока."""
+
+    KIND_CHOICES = [
+        ('aeg', _('Электропривод (AEG)')),
+        ('gbb', _('Газовый (GBB)')),
+        ('spring', _('Пружинный')),
+        ('sniper', _('Снайперская винтовка')),
+        ('pistol', _('Пистолет')),
+        ('other', _('Другое')),
+    ]
+
+    owner = models.ForeignKey(
+        User, on_delete=models.CASCADE,
+        related_name='gear', verbose_name=_('Владелец'),
+    )
+    name = models.CharField(max_length=100, verbose_name=_('Название'))
+    kind = models.CharField(
+        max_length=10, choices=KIND_CHOICES, default='aeg', verbose_name=_('Тип')
+    )
+    notes = models.CharField(max_length=200, blank=True, verbose_name=_('Заметки'))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_('Добавлено'))
+
+    class Meta:
+        ordering = ['name', 'id']
+        verbose_name = _('Снаряжение игрока')
+        verbose_name_plural = _('Снаряжение игроков')
+
+    def __str__(self):
+        return '%s (%s)' % (self.name, self.owner)
+
+    @property
+    def last_measurement(self):
+        return self.measurements.first()
+
+
+class ChronoMeasurement(models.Model):
+    """Замер скорости шара на хронографе."""
+
+    gear = models.ForeignKey(
+        'PlayerGear', on_delete=models.CASCADE,
+        related_name='measurements', verbose_name=_('Оружие'),
+    )
+    velocity_ms = models.DecimalField(
+        max_digits=5, decimal_places=1,
+        validators=[MinValueValidator(1), MaxValueValidator(400)],
+        verbose_name=_('Скорость, м/с'),
+    )
+    bb_weight_g = models.DecimalField(
+        max_digits=4, decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.05')), MaxValueValidator(Decimal('2'))],
+        verbose_name=_('Вес шара, г'),
+    )
+    measured_at = models.DateField(default=timezone.localdate, verbose_name=_('Дата замера'))
+    note = models.CharField(max_length=100, blank=True, verbose_name=_('Примечание'))
+
+    class Meta:
+        ordering = ['-measured_at', '-id']
+        verbose_name = _('Замер хронографа')
+        verbose_name_plural = _('Замеры хронографа')
+
+    def __str__(self):
+        return '%s: %s м/с' % (self.gear, self.velocity_ms)
+
+    @property
+    def energy_joules(self):
+        """Энергия E = m·v²/2, Дж."""
+        mass_kg = self.bb_weight_g / Decimal(1000)
+        return (mass_kg * self.velocity_ms ** 2 / 2).quantize(Decimal('0.01'))
+
+    @property
+    def velocity_fps(self):
+        return int(round(self.velocity_ms * Decimal('3.28084')))

@@ -86,6 +86,11 @@
                   <i class="bi bi-heart me-2"></i>{% translate "Избранное" %}
                 </a>
               </li>
+              <li>
+                <a class="dropdown-item" href="{% url 'gear' %}">
+                  <i class="bi bi-bullseye me-2"></i>{% translate "Моё снаряжение" %}
+                </a>
+              </li>
               <li><hr class="dropdown-divider"></li>
               <li>
                 <form method="post" action="{% url 'logout' %}">

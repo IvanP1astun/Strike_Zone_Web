@@ -250,6 +250,18 @@ msgstr "Game photo"
 msgid "Фото игр"
 msgstr "Game photos"
 
+msgid "Снаряжение игрока"
+msgstr "Player gear"
+
+msgid "Снаряжение игроков"
+msgstr "Players' gear"
+
+msgid "Замер хронографа"
+msgstr "Chronograph measurement"
+
+msgid "Замеры хронографа"
+msgstr "Chronograph measurements"
+
 msgid "Автор"
 msgstr "Author"
 
@@ -469,6 +481,48 @@ msgstr "Caption"
 msgid "Загружено"
 msgstr "Uploaded"
 
+msgid "Электропривод (AEG)"
+msgstr "Electric (AEG)"
+
+msgid "Газовый (GBB)"
+msgstr "Gas blowback (GBB)"
+
+msgid "Пружинный"
+msgstr "Spring"
+
+msgid "Снайперская винтовка"
+msgstr "Sniper rifle"
+
+msgid "Пистолет"
+msgstr "Pistol"
+
+msgid "Другое"
+msgstr "Other"
+
+msgid "Владелец"
+msgstr "Owner"
+
+msgid "Тип"
+msgstr "Type"
+
+msgid "Заметки"
+msgstr "Notes"
+
+msgid "Оружие"
+msgstr "Weapon"
+
+msgid "Скорость, м/с"
+msgstr "Velocity, m/s"
+
+msgid "Вес шара, г"
+msgstr "BB weight, g"
+
+msgid "Дата замера"
+msgstr "Measured on"
+
+msgid "Примечание"
+msgstr "Note"
+
 msgid "Хронограф"
 msgstr "Chronograph"
 
@@ -477,9 +531,6 @@ msgstr "Charger"
 
 msgid "Аккумулятор"
 msgstr "Battery"
-
-msgid "Другое"
-msgstr "Other"
 
 msgid "Нейлон"
 msgstr "Nylon"
@@ -792,6 +843,45 @@ msgstr "Save the distribution"
 
 msgid "Без команды: %(num)s"
 msgstr "Without a team: %(num)s"
+
+msgid "Моё снаряжение"
+msgstr "My gear"
+
+msgid "Добавить оружие"
+msgstr "Add a weapon"
+
+msgid "Название, например M4A1"
+msgstr "Name, e.g. M4A1"
+
+msgid "Заметки (необязательно)"
+msgstr "Notes (optional)"
+
+msgid "Замеров пока нет."
+msgstr "No measurements yet."
+
+msgid "Дата"
+msgstr "Date"
+
+msgid "м/с"
+msgstr "m/s"
+
+msgid "Шар, г"
+msgstr "BB, g"
+
+msgid "Дж"
+msgstr "J"
+
+msgid "Скорость"
+msgstr "Velocity"
+
+msgid "Добавить замер"
+msgstr "Add measurement"
+
+msgid "Вы ещё не добавили оружие."
+msgstr "You have not added any weapons yet."
+
+msgid "Последний замер: <strong>%(energy)s Дж</strong> (%(ms)s м/с, %(fps)s fps, шар %(weight)s г)"
+msgstr "Last measurement: <strong>%(energy)s J</strong> (%(ms)s m/s, %(fps)s fps, BB %(weight)s g)"
 
 msgid "Поиск"
 msgstr "Search"
@@ -1243,6 +1333,9 @@ msgstr "The comment is too long."
 msgid "Комментарий добавлен."
 msgstr "Comment added."
 
+msgid "Укажите название."
+msgstr "Enter a name."
+
 msgid "Красные"
 msgstr "Red"
 
@@ -1251,6 +1344,12 @@ msgstr "Blue"
 
 msgid "✅ Игра \"%(name)s\" успешно создана!"
 msgstr "✅ Game \"%(name)s\" created successfully!"
+
+msgid "Выберите тип оружия."
+msgstr "Choose the weapon type."
+
+msgid "Оружие удалено."
+msgstr "Weapon deleted."
 
 msgid "Введите название команды."
 msgstr "Enter a team name."
@@ -1261,6 +1360,18 @@ msgstr "✅ Status updated successfully!"
 msgid "✅ Вы успешно зарегистрировались на игру!"
 msgstr "✅ You have successfully registered for the game!"
 
+msgid "Достигнут лимит снаряжения."
+msgstr "Gear limit reached."
+
+msgid "Оружие добавлено."
+msgstr "Weapon added."
+
+msgid "Скорость должна быть от 1 до 400 м/с."
+msgstr "Velocity must be between 1 and 400 m/s."
+
+msgid "Замер удалён."
+msgstr "Measurement deleted."
+
 msgid "Выберите цвет команды."
 msgstr "Choose a team color."
 
@@ -1269,6 +1380,12 @@ msgstr "Team deleted."
 
 msgid "Распределение сохранено."
 msgstr "Distribution saved."
+
+msgid "Вес шара должен быть от 0,05 до 2 г."
+msgstr "BB weight must be between 0.05 and 2 g."
+
+msgid "Замер добавлен."
+msgstr "Measurement added."
 
 msgid "Команда с таким названием уже есть."
 msgstr "A team with this name already exists."
@@ -1285,8 +1402,14 @@ msgstr "Participants were distributed randomly."
 msgid "Распределение очищено."
 msgstr "Distribution cleared."
 
+msgid "Дата замера не может быть в будущем."
+msgstr "The measurement date cannot be in the future."
+
 msgid "Команды опубликованы: игроки их видят."
 msgstr "Teams published: players can see them."
+
+msgid "Некорректная дата."
+msgstr "Invalid date."
 
 msgid "Команды скрыты от игроков."
 msgstr "Teams are hidden from players."

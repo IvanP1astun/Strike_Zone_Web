@@ -29,6 +29,7 @@ urlpatterns = [
     path("catalog/photos/<int:photo_id>/delete/", views.game_photo_delete, name="game_photo_delete"),
     path("calendar/", views.games_calendar, name="games_calendar"),
     path("favorites/", views.favorites, name="favorites"),
+    path("gear/", views.gear, name="gear"),
     path("favorites/toggle/<str:kind>/<int:pk>/", views.favorite_toggle, name="favorite_toggle"),
     path("profile/notifications/", views.notification_settings, name="notification_settings"),
     path("profile/telegram/connect/", views.telegram_connect, name="telegram_connect"),
