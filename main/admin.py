@@ -7,6 +7,8 @@ from .models import (
     Favorite,
     FavoriteItem,
     GameTeam,
+    GameComment,
+    GameRating,
     Gun,
     Catalog,
     AirsoftGame,
@@ -175,3 +177,15 @@ class GameTeamAdmin(admin.ModelAdmin):
     list_display = ['name', 'game', 'color']
     list_filter = ['color']
     search_fields = ['name', 'game__name']
+
+
+@admin.register(GameComment)
+class GameCommentAdmin(admin.ModelAdmin):
+    list_display = ['game', 'user', 'created_at']
+    search_fields = ['text', 'user__username', 'game__name']
+
+
+@admin.register(GameRating)
+class GameRatingAdmin(admin.ModelAdmin):
+    list_display = ['game', 'user', 'value']
+    list_filter = ['value']

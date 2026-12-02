@@ -1,0 +1,84 @@
+{% load i18n %}
+<div class="row mt-4" id="feedback">
+  <div class="col-lg-7">
+
+    {% if game.report or can_edit_report %}
+    <div class="card mb-4">
+      <div class="card-body">
+        <h4 class="mb-3">{% translate "📝 Отчёт об игре" %}</h4>
+        {% if game.report %}
+          <div class="mb-2" style="white-space: pre-line;">{{ game.report }}</div>
+          <small class="text-muted">{% blocktranslate with when=game.report_updated_at|date:"d.m.Y H:i" %}Обновлён: {{ when }}{% endblocktranslate %}</small>
+        {% else %}
+          <p class="text-muted mb-0">{% translate "Отчёта пока нет." %}</p>
+        {% endif %}
+        {% if can_edit_report %}
+        <form method="post" action="{% url 'game_report' game.id %}" class="mt-3">
+          {% csrf_token %}
+          <textarea name="report" rows="5" class="form-control mb-2" placeholder="{% translate 'Как прошла игра, итоги, благодарности' %}">{{ game.report }}</textarea>
+          <button type="submit" class="btn btn-primary btn-sm">{% translate "Сохранить отчёт" %}</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card mb-4">
+      <div class="card-body">
+        <h4 class="mb-3">{% translate "⭐ Оценка игры" %}</h4>
+        {% if rating_summary.count %}
+          <p class="mb-2">{% blocktranslate with avg=rating_summary.average num=rating_summary.count %}Средняя оценка: {{ avg }} из 5 (оценок: {{ num }}){% endblocktranslate %}</p>
+        {% else %}
+          <p class="text-muted">{% translate "Игру ещё никто не оценил." %}</p>
+        {% endif %}
+        {% if can_rate %}
+        <form method="post" action="{% url 'game_rate' game.id %}" class="d-flex gap-2 align-items-center">
+          {% csrf_token %}
+          <select name="value" class="form-select w-auto">
+            {% for n in "54321" %}
+              <option value="{{ n }}" {% if my_rating|stringformat:"s" == n %}selected{% endif %}>{{ n }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit" class="btn btn-outline-primary btn-sm">{% translate "Оценить" %}</button>
+        </form>
+        {% elif user.is_authenticated %}
+          <small class="text-muted">{% translate "Оценить игру могут игроки, которые на ней были." %}</small>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-body">
+        <h4 class="mb-3">{% blocktranslate with num=comments|length %}💬 Комментарии ({{ num }}){% endblocktranslate %}</h4>
+        {% for comment in comments %}
+          <div class="border-bottom pb-2 mb-2">
+            <div class="d-flex justify-content-between">
+              <strong>{{ comment.user.profile.callsign|default:comment.user.username }}</strong>
+              <small class="text-muted">{{ comment.created_at|date:"d.m.Y H:i" }}</small>
+            </div>
+            <div style="white-space: pre-line;">{{ comment.text }}</div>
+            {% if comment.user_id == user.id or can_edit_report %}
+            <form method="post" action="{% url 'game_comment_delete' comment.id %}" class="mt-1">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-link btn-sm text-danger p-0">{% translate "Удалить" %}</button>
+            </form>
+            {% endif %}
+          </div>
+        {% empty %}
+          <p class="text-muted">{% translate "Комментариев пока нет." %}</p>
+        {% endfor %}
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'game_comment_add' game.id %}" class="mt-3">
+          {% csrf_token %}
+          <textarea name="text" rows="3" maxlength="2000" class="form-control mb-2" placeholder="{% translate 'Ваш комментарий' %}" required></textarea>
+          <button type="submit" class="btn btn-primary btn-sm">{% translate "Отправить" %}</button>
+        </form>
+        {% else %}
+          {% url 'login' as login_url %}
+          <small class="text-muted">{% blocktranslate trimmed %}<a href="{{ login_url }}">Войдите</a>, чтобы оставить комментарий{% endblocktranslate %}</small>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</div>

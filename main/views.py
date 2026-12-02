@@ -19,7 +19,8 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.conf import settings
 from django.db import connection, models, transaction
-from django.db.models import Prefetch
+from django.db.models import Avg, Count, Prefetch
+from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpResponse, JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -41,6 +42,8 @@ from .models import (
     GunModule,
     GameRegistration,
     GameTeam,
+    GameComment,
+    GameRating,
     Profile,
 )
 
@@ -431,6 +434,11 @@ def game_detail(request, game_id):
             "waitlist_count": waitlist_count,
             "total_count": game.registrations.count(),
             "can_manage_teams": request.user.has_perm("main.can_add_game"),
+            "can_edit_report": request.user.has_perm("main.can_add_game"),
+            "comments": game.comments.select_related("user", "user__profile"),
+            "rating_summary": _rating_summary(game),
+            "my_rating": _my_rating(request.user, game),
+            "can_rate": _can_rate(request.user, game),
             "teams": _published_teams(game),
             "can_mark_attendance": (
                 request.user.has_perm("main.can_add_game")
@@ -750,6 +758,93 @@ def game_attendance(request, game_id):
             "total": len(registrations),
         },
     )
+
+
+# =============================================
+# ОТЧЁТ, КОММЕНТАРИИ И ОЦЕНКА ИГРЫ
+# =============================================
+
+MAX_COMMENT_LENGTH = 2000
+
+
+def _rating_summary(game):
+    data = game.ratings.aggregate(avg=Avg("value"), count=Count("id"))
+    average = round(data["avg"], 1) if data["avg"] is not None else None
+    return {"average": average, "count": data["count"]}
+
+
+def _my_rating(user, game):
+    if not user.is_authenticated:
+        return None
+    rating = game.ratings.filter(user=user).first()
+    return rating.value if rating else None
+
+
+def _can_rate(user, game):
+    """Оценить игру может только тот, кого организатор отметил как пришедшего."""
+    if not user.is_authenticated or game.date > timezone.localdate():
+        return False
+    return game.registrations.filter(user=user, attended=True).exists()
+
+
+@login_required
+@permission_required("main.can_add_game", raise_exception=True)
+@require_POST
+def game_report(request, game_id):
+    """Организатор сохраняет текстовый отчёт об игре (пустой текст — удаляет)."""
+    game = get_object_or_404(AirsoftGame, id=game_id)
+    text = request.POST.get("report", "").strip()
+    AirsoftGame.objects.filter(pk=game.pk).update(
+        report=text, report_updated_at=timezone.now() if text else None
+    )
+    messages.success(request, _("Отчёт сохранён.") if text else _("Отчёт удалён."))
+    return redirect("game_detail", game_id=game.id)
+
+
+@login_required
+@require_POST
+def game_comment_add(request, game_id):
+    game = get_object_or_404(AirsoftGame, id=game_id)
+    text = request.POST.get("text", "").strip()
+    if not text:
+        messages.error(request, _("Комментарий не может быть пустым."))
+    elif len(text) > MAX_COMMENT_LENGTH:
+        messages.error(request, _("Комментарий слишком длинный."))
+    else:
+        GameComment.objects.create(game=game, user=request.user, text=text)
+        messages.success(request, _("Комментарий добавлен."))
+    return redirect("game_detail", game_id=game.id)
+
+
+@login_required
+@require_POST
+def game_comment_delete(request, comment_id):
+    """Удалить комментарий может автор или организатор."""
+    comment = get_object_or_404(GameComment, id=comment_id)
+    game_id = comment.game_id
+    if comment.user_id != request.user.id and not request.user.has_perm("main.can_add_game"):
+        raise PermissionDenied
+    comment.delete()
+    messages.success(request, _("Комментарий удалён."))
+    return redirect("game_detail", game_id=game_id)
+
+
+@login_required
+@require_POST
+def game_rate(request, game_id):
+    game = get_object_or_404(AirsoftGame, id=game_id)
+    if not _can_rate(request.user, game):
+        messages.error(request, _("Оценить игру могут игроки, которые на ней были."))
+        return redirect("game_detail", game_id=game.id)
+    value = _to_int(request.POST.get("value"))
+    if value is None or not 1 <= value <= 5:
+        messages.error(request, _("Оценка должна быть от 1 до 5."))
+    else:
+        GameRating.objects.update_or_create(
+            game=game, user=request.user, defaults={"value": value}
+        )
+        messages.success(request, _("Спасибо за оценку!"))
+    return redirect("game_detail", game_id=game.id)
 
 
 # =============================================
