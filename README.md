@@ -22,6 +22,7 @@ Test deployment: <https://szw.tailf3363e.ts.net/>
 - **My gear.** `/gear/`: a player keeps a list of weapons and adds chronograph measurements (velocity in m/s or fps and BB weight); muzzle energy in joules is calculated (E = m·v²/2) and the history is shown per weapon.
 - **News subscription.** In the profile a user can opt in to news notifications; when a news item is published, subscribers get it by email and/or Telegram (once per item, never again if it is unpublished and published again).
 - **Map.** An organizer can set the latitude and longitude of a game; the game page then shows an OpenStreetMap map with links to open it and to build a route in Yandex Maps or Google Maps, and the `.ics` event gets a `GEO` property.
+- **Installable app (PWA).** `/manifest.webmanifest`, icons and a service worker (`/sw.js`, served from the site root) let the site be installed on a phone or desktop. Without a connection an offline page is shown; pages themselves are never cached, so personal data is not stored on the device.
 - **Participant list.** Per-game list with a status filter and search by first name, last name, callsign or phone number.
 - **Player profiles.** Avatar, callsign and contact details.
 - **Roles.** Regular players, a `moderators` group (created by a management command) and staff.

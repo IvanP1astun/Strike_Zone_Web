@@ -1043,6 +1043,67 @@ def gear(request):
 
 
 # =============================================
+# PWA: МАНИФЕСТ, SERVICE WORKER, ОФЛАЙН-СТРАНИЦА
+# =============================================
+
+@require_safe
+def pwa_manifest(request):
+    """Web app manifest: lets the site be installed on a phone or desktop."""
+    from django.templatetags.static import static
+
+    def icon(name, size, purpose="any"):
+        return {
+            "src": static("main/pwa/" + name),
+            "sizes": "%dx%d" % (size, size),
+            "type": "image/png",
+            "purpose": purpose,
+        }
+
+    data = {
+        "name": "Strike Zone",
+        "short_name": "Strike Zone",
+        "description": _("Страйкбольные игры: расписание, регистрация, команды"),
+        "id": "/",
+        "start_url": reverse("home"),
+        "scope": "/",
+        "display": "standalone",
+        "background_color": "#212529",
+        "theme_color": "#212529",
+        "lang": request.LANGUAGE_CODE,
+        "icons": [
+            icon("icon-192.png", 192),
+            icon("icon-512.png", 512),
+            icon("icon-maskable-512.png", 512, "maskable"),
+        ],
+    }
+    response = JsonResponse(data, json_dumps_params={"ensure_ascii": False})
+    response["Content-Type"] = "application/manifest+json"
+    return response
+
+
+@require_safe
+def service_worker(request):
+    """Service worker is served from the site root so that its scope is the whole site."""
+    from django.contrib.staticfiles import finders
+
+    path = finders.find("main/pwa/sw.js")
+    if not path:
+        raise Http404
+    with open(path, encoding="utf-8") as handle:
+        content = handle.read()
+    response = HttpResponse(content, content_type="application/javascript; charset=utf-8")
+    response["Service-Worker-Allowed"] = "/"
+    response["Cache-Control"] = "no-cache"
+    return response
+
+
+@require_safe
+def offline(request):
+    """Page that the service worker shows when there is no connection."""
+    return render(request, "offline.html")
+
+
+# =============================================
 # КОМАНДЫ НА ИГРЕ
 # =============================================
 
