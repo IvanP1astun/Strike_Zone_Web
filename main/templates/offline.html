@@ -1,0 +1,23 @@
+{% load i18n static %}<!doctype html>
+<html lang="{{ LANGUAGE_CODE|default:'ru' }}">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#212529" />
+    <title>{% translate "Нет соединения" %}</title>
+    <style>
+      body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+             background: #212529; color: #f8f9fa; font-family: system-ui, sans-serif; text-align: center; padding: 16px; }
+      img { width: 96px; height: 96px; border-radius: 20px; }
+      button { margin-top: 16px; padding: 10px 20px; border: 0; border-radius: 8px; background: #dc3545; color: #fff; font-size: 1rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img src="{% static 'main/pwa/icon-192.png' %}" alt="Strike Zone" />
+      <h1>{% translate "Нет соединения" %}</h1>
+      <p>{% translate "Проверьте интернет и попробуйте ещё раз." %}</p>
+      <button type="button" onclick="location.reload()">{% translate "Повторить" %}</button>
+    </main>
+  </body>
+</html>

@@ -1099,6 +1099,15 @@ msgstr "It does not matter what field you create in. Our tools will help you sho
 msgid "Мы сохраним ваши сокровенные мысли в тайне. Делитесь своей информацией только с теми, кого выбрали. Как и насколько засекречивать вашу личную информацию — определяете вы и только вы."
 msgstr "We will keep your innermost thoughts private. Share your information only with those you choose. How much and how to protect your personal information is up to you and only you."
 
+msgid "Нет соединения"
+msgstr "No connection"
+
+msgid "Проверьте интернет и попробуйте ещё раз."
+msgstr "Check your internet connection and try again."
+
+msgid "Повторить"
+msgstr "Retry"
+
 msgid "Присоединился:"
 msgstr "Joined:"
 
@@ -1305,6 +1314,9 @@ msgstr "Comment deleted."
 
 msgid "Фото удалено."
 msgstr "Photo deleted."
+
+msgid "Страйкбольные игры: расписание, регистрация, команды"
+msgstr "Airsoft games: schedule, registration, teams"
 
 msgid "Расписание, сценарии, регистрация на игры"
 msgstr "Schedule, scenarios, game registration"

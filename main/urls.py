@@ -6,6 +6,9 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("about/", views.about, name="about"),
     path("health/", views.health, name="health"),
+    path("manifest.webmanifest", views.pwa_manifest, name="pwa_manifest"),
+    path("sw.js", views.service_worker, name="service_worker"),
+    path("offline/", views.offline, name="offline"),
     # ===== АВТОРИЗАЦИЯ =====
     path("register/", views.register, name="register"),
     path("login/", views.CustomLoginView.as_view(), name="login"),
