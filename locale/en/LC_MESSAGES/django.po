@@ -274,6 +274,9 @@ msgstr "Updated at"
 msgid "Опубликовано"
 msgstr "Published"
 
+msgid "Подписчики уведомлены"
+msgstr "Subscribers notified"
+
 msgid "Изображение"
 msgstr "Image"
 
@@ -303,6 +306,9 @@ msgstr "Email notifications"
 
 msgid "Уведомления в Telegram"
 msgstr "Telegram notifications"
+
+msgid "Новости сайта"
+msgstr "Site news"
 
 msgid "Профиль %(username)s"
 msgstr "Profile of %(username)s"
@@ -1102,6 +1108,9 @@ msgstr "Messages about registration, a freed place, a changed or cancelled game 
 msgid "email не указан"
 msgstr "no email set"
 
+msgid "Сообщать о новых новостях сайта"
+msgstr "Notify me about new site news"
+
 msgid "Сохранить настройки уведомлений"
 msgstr "Save notification settings"
 
@@ -1227,6 +1236,9 @@ msgstr "Don't forget about the game!"
 
 msgid "Команды на игру «%(game)s» опубликованы"
 msgstr "Teams for the game \"%(game)s\" are published"
+
+msgid "Новость: %(title)s"
+msgstr "News: %(title)s"
 
 msgid "Если место освободится, вы получите его автоматически."
 msgstr "If a place becomes free, you will get it automatically."

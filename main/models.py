@@ -28,6 +28,9 @@ class News(models.Model):
     )
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Дата обновления"))
     is_published = models.BooleanField(default=True, verbose_name=_("Опубликовано"))
+    notified_at = models.DateTimeField(
+        null=True, blank=True, editable=False, verbose_name=_("Подписчики уведомлены")
+    )
 
     image = models.ImageField(
         upload_to="news/",
@@ -102,6 +105,9 @@ class Profile(models.Model):
     )
     notify_telegram = models.BooleanField(
         default=True, verbose_name=_("Уведомления в Telegram")
+    )
+    notify_news = models.BooleanField(
+        default=False, verbose_name=_("Новости сайта")
     )
     notification_language = models.CharField(
         max_length=8, default="ru", verbose_name=_("Язык уведомлений")
@@ -1013,3 +1019,16 @@ class ChronoMeasurement(models.Model):
     @property
     def velocity_fps(self):
         return int(round(self.velocity_ms * Decimal('3.28084')))
+
+
+@receiver(post_save, sender=News)
+def news_published(sender, instance, created, **kwargs):
+    """Сообщает подписчикам о новости, когда она опубликована (один раз)."""
+    if not instance.is_published or instance.notified_at is not None:
+        return
+    News.objects.filter(pk=instance.pk, notified_at__isnull=True).update(
+        notified_at=timezone.now()
+    )
+    instance.notified_at = timezone.now()
+    news_id = instance.pk
+    transaction.on_commit(lambda: user_notifications.notify_news_published(news_id))

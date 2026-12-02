@@ -418,8 +418,9 @@ class NotificationSettingsForm(forms.ModelForm):
 
     class Meta:
         model = Profile
-        fields = ["notify_email", "notify_telegram", "notification_language"]
+        fields = ["notify_email", "notify_telegram", "notify_news", "notification_language"]
         widgets = {
             "notify_email": forms.CheckboxInput(attrs={"class": "form-check-input"}),
             "notify_telegram": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "notify_news": forms.CheckboxInput(attrs={"class": "form-check-input"}),
         }
