@@ -936,4 +936,3 @@ def delete_photo_file(sender, instance, **kwargs):
     """Удаляет файл с диска вместе с записью."""
     if instance.image:
         instance.image.delete(save=False)
-
