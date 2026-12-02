@@ -30,6 +30,45 @@ if not SECRET_KEY:
 
 ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
 
+
+def env_bool(name, default=False):
+    """Boolean from an environment variable (True/true/1/yes/on)."""
+    value = os.getenv(name)
+    if value is None:
+        return default
+    return value.strip().lower() in ('1', 'true', 'yes', 'on')
+
+
+# HTTPS hardening. Off by default so that a plain-HTTP setup keeps working; turn it
+# on (USE_HTTPS=True) once the site is served over HTTPS (by nginx or a proxy in
+# front of it that sets X-Forwarded-Proto).
+USE_HTTPS = env_bool('USE_HTTPS')
+if USE_HTTPS:
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    SECURE_SSL_REDIRECT = env_bool('SECURE_SSL_REDIRECT', True)
+    # The health check talks to gunicorn over plain HTTP inside the container.
+    SECURE_REDIRECT_EXEMPT = [r'^health/$']
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    # Start small: a long HSTS period cannot be undone, raise it once HTTPS is verified
+    # (31536000 = one year).
+    SECURE_HSTS_SECONDS = int(os.getenv('SECURE_HSTS_SECONDS', '3600'))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = env_bool('SECURE_HSTS_INCLUDE_SUBDOMAINS')
+    SECURE_HSTS_PRELOAD = env_bool('SECURE_HSTS_PRELOAD')
+
+# Origins allowed to send POST requests (needed behind an HTTPS proxy), comma separated.
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip() for origin in os.getenv('CSRF_TRUSTED_ORIGINS', '').split(',') if origin.strip()
+]
+
+# Always on: no MIME sniffing, no framing of our pages, short referrer.
+SECURE_CONTENT_TYPE_NOSNIFF = True
+X_FRAME_OPTIONS = 'DENY'
+SECURE_REFERRER_POLICY = 'same-origin'
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+
 LOGIN_REDIRECT_URL = 'profile'  # или 'home'
 LOGOUT_REDIRECT_URL = 'home'
 

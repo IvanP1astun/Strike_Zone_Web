@@ -58,6 +58,14 @@ jobs:
         run: python -m flake8 main/ strikezoneweb/
       - name: Check translations (all strings translated, .mo up to date)
         run: python scripts/translations.py check
+      - name: Django deployment checklist (HTTPS settings enabled)
+        env:
+          USE_HTTPS: "True"
+          SECURE_HSTS_SECONDS: "31536000"
+          SECURE_HSTS_INCLUDE_SUBDOMAINS: "True"
+          SECURE_HSTS_PRELOAD: "True"
+          SECRET_KEY: "ci-deploy-check-9f3b7c1e5a2d48f6b0c7e1a39d5f82b4c6a0e7d1f3b59a2c8"
+        run: python manage.py check --deploy --fail-level WARNING
       - name: Check that all model changes have migrations
         run: python manage.py makemigrations --check --dry-run
       - name: Run tests with pytest
