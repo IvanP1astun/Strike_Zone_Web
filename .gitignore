@@ -61,3 +61,6 @@ debug.log
 # Docker
 *.pid
 *.sock
+
+# Backups
+/backups/
