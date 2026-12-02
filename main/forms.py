@@ -51,6 +51,8 @@ class GameCreateForm(forms.ModelForm):
             'date',
             'description',
             'location',
+            'latitude',
+            'longitude',
             'price',
             'max_players',
             'image',
@@ -74,6 +76,12 @@ class GameCreateForm(forms.ModelForm):
                 'class': 'form-control',
                 'placeholder': _('Место проведения')
             }),
+            'latitude': forms.NumberInput(attrs={
+                'class': 'form-control', 'step': '0.000001', 'placeholder': '55.751244'
+            }),
+            'longitude': forms.NumberInput(attrs={
+                'class': 'form-control', 'step': '0.000001', 'placeholder': '37.618423'
+            }),
             'price': forms.NumberInput(attrs={
                 'class': 'form-control',
                 'placeholder': _('Стоимость участия')
@@ -94,11 +102,20 @@ class GameCreateForm(forms.ModelForm):
             'date': _('Дата проведения'),
             'description': _('Описание'),
             'location': _('Место проведения'),
+            'latitude': _('Широта (необязательно)'),
+            'longitude': _('Долгота (необязательно)'),
             'price': _('Стоимость участия (₽)'),
             'max_players': _('Максимум игроков'),
             'image': _('Изображение (необязательно)'),
             'is_active': _('Игра активна (видна на сайте)'),
         }
+
+    def clean(self):
+        cleaned = super().clean()
+        latitude, longitude = cleaned.get('latitude'), cleaned.get('longitude')
+        if (latitude is None) != (longitude is None):
+            raise forms.ValidationError(_('Укажите и широту, и долготу (или оставьте оба поля пустыми).'))
+        return cleaned
 
     def clean_date(self):
         """Проверка: дата не должна быть в прошлом"""

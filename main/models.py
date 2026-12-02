@@ -378,6 +378,32 @@ class AirsoftGame(models.Model):
         verbose_name=_('Дата архивации')
     )
 
+
+    @property
+    def has_coordinates(self):
+        return self.latitude is not None and self.longitude is not None
+
+    @property
+    def map_links(self):
+        """Ссылки на карты для места игры (пустой словарь, если координат нет)."""
+        if not self.has_coordinates:
+            return {}
+        lat, lon = format(self.latitude, "f"), format(self.longitude, "f")
+        delta = 0.01
+        bbox = "%s,%s,%s,%s" % (
+            float(self.longitude) - delta, float(self.latitude) - delta,
+            float(self.longitude) + delta, float(self.latitude) + delta,
+        )
+        return {
+            "embed": (
+                "https://www.openstreetmap.org/export/embed.html?bbox=%s&layer=mapnik&marker=%s%%2C%s"
+                % (bbox, lat, lon)
+            ),
+            "open": "https://www.openstreetmap.org/?mlat=%s&mlon=%s#map=15/%s/%s" % (lat, lon, lat, lon),
+            "route_yandex": "https://yandex.ru/maps/?rtext=~%s%%2C%s&rtt=auto" % (lat, lon),
+            "route_google": "https://www.google.com/maps/dir/?api=1&destination=%s,%s" % (lat, lon),
+        }
+
     def update_status(self):
         """Обновляет статус игры в зависимости от даты"""
         today = timezone.now().date()
@@ -411,6 +437,16 @@ class AirsoftGame(models.Model):
     description = models.TextField(verbose_name=_("Описание"), blank=True)
     location = models.CharField(
         max_length=200, verbose_name=_("Место проведения"), blank=True
+    )
+    latitude = models.DecimalField(
+        max_digits=8, decimal_places=6, null=True, blank=True,
+        validators=[MinValueValidator(-90), MaxValueValidator(90)],
+        verbose_name=_("Широта"),
+    )
+    longitude = models.DecimalField(
+        max_digits=9, decimal_places=6, null=True, blank=True,
+        validators=[MinValueValidator(-180), MaxValueValidator(180)],
+        verbose_name=_("Долгота"),
     )
     price = models.DecimalField(
         max_digits=10,

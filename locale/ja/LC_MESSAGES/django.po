@@ -73,6 +73,12 @@ msgstr "説明"
 msgid "Место проведения"
 msgstr "開催場所"
 
+msgid "Широта (необязательно)"
+msgstr "緯度（任意）"
+
+msgid "Долгота (необязательно)"
+msgstr "経度（任意）"
+
 msgid "Стоимость участия (₽)"
 msgstr "参加費（₽）"
 
@@ -120,6 +126,9 @@ msgstr "自己紹介"
 
 msgid "Язык уведомлений"
 msgstr "通知の言語"
+
+msgid "Укажите и широту, и долготу (или оставьте оба поля пустыми)."
+msgstr "緯度と経度の両方を入力してください（または両方を空にしてください）。"
 
 msgid "Дата игры не может быть в прошлом!"
 msgstr "ゲームの日付を過去にすることはできません！"
@@ -387,6 +396,12 @@ msgstr "アーカイブ日"
 
 msgid "Дата игры"
 msgstr "ゲーム開催日"
+
+msgid "Широта"
+msgstr "緯度"
+
+msgid "Долгота"
+msgstr "経度"
 
 msgid "Зарегистрировано игроков"
 msgstr "登録済みプレイヤー数"
@@ -720,6 +735,21 @@ msgstr "キャンセル"
 
 msgid "Отметить присутствие"
 msgstr "出欠を記録"
+
+msgid "Как добраться"
+msgstr "アクセス"
+
+msgid "Карта"
+msgstr "地図"
+
+msgid "Открыть в OpenStreetMap"
+msgstr "OpenStreetMapで開く"
+
+msgid "Маршрут в Яндекс Картах"
+msgstr "Yandexマップでルート検索"
+
+msgid "Маршрут в Google Maps"
+msgstr "Googleマップでルート検索"
 
 msgid "✅ Приедут"
 msgstr "✅ 参加"

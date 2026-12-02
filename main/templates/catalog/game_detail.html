@@ -195,6 +195,20 @@
   {% endif %}
 </div>
 
+{% if game.has_coordinates %}
+<div class="card mb-4" id="map">
+  <div class="card-body">
+    <h4 class="mb-3"><i class="bi bi-map me-2"></i>{% translate "Как добраться" %}</h4>
+    <iframe src="{{ game.map_links.embed }}" title="{% translate 'Карта' %}" class="w-100 rounded border mb-3" style="height: 320px;" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ game.map_links.open }}" target="_blank" rel="noopener" class="btn btn-outline-secondary btn-sm">{% translate "Открыть в OpenStreetMap" %}</a>
+      <a href="{{ game.map_links.route_yandex }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">{% translate "Маршрут в Яндекс Картах" %}</a>
+      <a href="{{ game.map_links.route_google }}" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">{% translate "Маршрут в Google Maps" %}</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
 <div class="row">
   <!-- Статистика с фильтрацией -->
   <div class="col-12 mb-4">

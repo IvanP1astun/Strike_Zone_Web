@@ -73,6 +73,12 @@ msgstr "Description"
 msgid "Место проведения"
 msgstr "Location"
 
+msgid "Широта (необязательно)"
+msgstr "Latitude (optional)"
+
+msgid "Долгота (необязательно)"
+msgstr "Longitude (optional)"
+
 msgid "Стоимость участия (₽)"
 msgstr "Participation fee (₽)"
 
@@ -120,6 +126,9 @@ msgstr "About me"
 
 msgid "Язык уведомлений"
 msgstr "Notification language"
+
+msgid "Укажите и широту, и долготу (или оставьте оба поля пустыми)."
+msgstr "Enter both latitude and longitude (or leave both empty)."
 
 msgid "Дата игры не может быть в прошлом!"
 msgstr "The game date cannot be in the past!"
@@ -387,6 +396,12 @@ msgstr "Archived at"
 
 msgid "Дата игры"
 msgstr "Game date"
+
+msgid "Широта"
+msgstr "Latitude"
+
+msgid "Долгота"
+msgstr "Longitude"
 
 msgid "Зарегистрировано игроков"
 msgstr "Registered players"
@@ -720,6 +735,21 @@ msgstr "Cancel"
 
 msgid "Отметить присутствие"
 msgstr "Mark attendance"
+
+msgid "Как добраться"
+msgstr "How to get there"
+
+msgid "Карта"
+msgstr "Map"
+
+msgid "Открыть в OpenStreetMap"
+msgstr "Open in OpenStreetMap"
+
+msgid "Маршрут в Яндекс Картах"
+msgstr "Route in Yandex Maps"
+
+msgid "Маршрут в Google Maps"
+msgstr "Route in Google Maps"
 
 msgid "✅ Приедут"
 msgstr "✅ Coming"
