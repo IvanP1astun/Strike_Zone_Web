@@ -55,7 +55,7 @@ jobs:
           pip install "setuptools<81"
           pip install -r requirements-dev.txt
       - name: Lint with flake8
-        run: python -m flake8 main/ strikezoneweb/
+        run: python -m flake8 main/ strikezoneweb/ api/
       - name: Check translations (all strings translated, .mo up to date)
         run: python scripts/translations.py check
       - name: Django deployment checklist (HTTPS settings enabled)
