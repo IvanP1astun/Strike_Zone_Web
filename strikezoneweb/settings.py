@@ -137,7 +137,10 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django_bootstrap5',
+    'rest_framework',
+    'drf_spectacular',
     'main.apps.MainConfig',
+    'api',
 ]
 
 MIDDLEWARE = [
@@ -160,6 +163,31 @@ if DEBUG and importlib.util.find_spec('debug_toolbar'):
     INTERNAL_IPS = ['127.0.0.1']
 
 ROOT_URLCONF = 'strikezoneweb.urls'
+
+# REST API (the api application, /api/v1/)
+REST_FRAMEWORK = {
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
+    'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer'],
+    'DEFAULT_PARSER_CLASSES': ['rest_framework.parsers.JSONParser'],
+    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.SessionAuthentication'],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticatedOrReadOnly'],
+    'DEFAULT_PAGINATION_CLASS': 'api.pagination.StandardPagination',
+    'PAGE_SIZE': 20,
+    'DEFAULT_THROTTLE_CLASSES': ['rest_framework.throttling.AnonRateThrottle'],
+    'DEFAULT_THROTTLE_RATES': {'anon': os.getenv('API_ANON_THROTTLE', '120/min')},
+}
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'Strike Zone API',
+    'DESCRIPTION': (
+        'API of the Strike Zone airsoft club site: games, news and the equipment catalog. '
+        'List endpoints accept the same filters as the site catalog: q (search), '
+        'min_price, max_price, sort, in_stock (products) and upcoming (games).'
+    ),
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    'COMPONENT_SPLIT_REQUEST': True,
+}
 
 TEMPLATES = [
     {

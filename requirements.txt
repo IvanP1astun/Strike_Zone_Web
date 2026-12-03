@@ -7,3 +7,5 @@ tzdata==2025.2
 psycopg2-binary==2.9.10
 gunicorn==22.0.0
 requests==2.33.0
+djangorestframework==3.16.1
+drf-spectacular==0.29.0

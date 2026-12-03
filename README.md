@@ -23,6 +23,7 @@ Test deployment: <https://szw.tailf3363e.ts.net/>
 - **News subscription.** In the profile a user can opt in to news notifications; when a news item is published, subscribers get it by email and/or Telegram (once per item, never again if it is unpublished and published again).
 - **Map.** An organizer can set the latitude and longitude of a game; the game page then shows an OpenStreetMap map with links to open it and to build a route in Yandex Maps or Google Maps, and the `.ics` event gets a `GEO` property.
 - **Installable app (PWA).** `/manifest.webmanifest`, icons and a service worker (`/sw.js`, served from the site root) let the site be installed on a phone or desktop. Without a connection an offline page is shown; pages themselves are never cached, so personal data is not stored on the device.
+- **REST API (read).** `/api/v1/` serves games, news and the catalog as JSON (pagination, the same search/filter/sort parameters as the site) with interactive OpenAPI documentation at `/api/v1/docs/`. See the API section below.
 - **Participant list.** Per-game list with a status filter and search by first name, last name, callsign or phone number.
 - **Player profiles.** Avatar, callsign and contact details.
 - **Roles.** Regular players, a `moderators` group (created by a management command) and staff.
@@ -144,6 +145,22 @@ python scripts/translations.py check     # same check as CI: everything translat
 Rules for new text: in templates use `{% translate "..." %}` or `{% blocktranslate %}`, in Python use
 `gettext_lazy` (models, forms, class-level code) or `gettext` (inside views). To add a language, add it to
 `LANGUAGES` in `strikezoneweb/settings.py` and in `scripts/translations.py`.
+
+## REST API
+
+Version 1 is served under `/api/v1/` (Django REST framework, schema by drf-spectacular). Interactive documentation (Swagger UI): `/api/v1/docs/`, OpenAPI schema: `/api/v1/schema/`.
+
+| Endpoint | Content |
+|---|---|
+| `GET /api/v1/games/`, `/games/{id}/` | active games with places left and the average rating; the detail adds the report, photos and, once published by the organizer, the teams (call signs only, no phone numbers or surnames) |
+| `GET /api/v1/news/`, `/news/{id}/` | published news |
+| `GET /api/v1/guns/`, `/equipment/`, `/accessories/`, `/modules/` | catalog sections |
+
+List endpoints take the same parameters as the site catalog: `q` (search), `min_price`, `max_price`, `sort`, `in_stock` (products) and `upcoming` (games), plus `page` and `page_size` (up to 100). Anonymous requests are limited to `API_ANON_THROTTLE` (default `120/min`). In this version the API is read-only.
+
+```bash
+curl "https://example.com/api/v1/games/?upcoming=1&sort=price_asc"
+```
 
 ## Backups
 
