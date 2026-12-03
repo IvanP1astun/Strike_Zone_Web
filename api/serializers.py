@@ -52,7 +52,7 @@ class TeamSerializer(serializers.ModelSerializer):
         model = GameTeam
         fields = ['id', 'name', 'color', 'members']
 
-    def get_members(self, team):
+    def get_members(self, team) -> list[str]:
         # Only a call sign (or the first name): the API does not expose phone numbers or surnames.
         return [
             member.callsign or member.first_name
