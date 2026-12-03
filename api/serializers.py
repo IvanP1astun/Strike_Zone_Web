@@ -1,3 +1,6 @@
+from typing import Optional
+
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from main.models import (
@@ -34,11 +37,11 @@ class GameListSerializer(serializers.ModelSerializer):
             'places_left', 'is_full', 'image', 'rating_average', 'rating_count',
         ]
 
-    def get_rating_average(self, game):
+    def get_rating_average(self, game) -> Optional[float]:
         value = getattr(game, 'rating_avg', None)
         return round(value, 1) if value is not None else None
 
-    def get_rating_count(self, game):
+    def get_rating_count(self, game) -> int:
         return getattr(game, 'rating_total', 0)
 
 
@@ -58,6 +61,13 @@ class TeamSerializer(serializers.ModelSerializer):
         ]
 
 
+class PhotoSerializer(serializers.Serializer):
+    """Shape of a photo in the game detail (used for the API documentation)."""
+
+    url = serializers.URLField()
+    caption = serializers.CharField()
+
+
 class GameDetailSerializer(GameListSerializer):
     teams = serializers.SerializerMethodField()
     photos = serializers.SerializerMethodField()
@@ -65,6 +75,7 @@ class GameDetailSerializer(GameListSerializer):
     class Meta(GameListSerializer.Meta):
         fields = GameListSerializer.Meta.fields + ['description', 'report', 'teams', 'photos']
 
+    @extend_schema_field(TeamSerializer(many=True))
     def get_teams(self, game):
         """Teams are shown only after the organizer has published them."""
         if not game.teams_published:
@@ -72,6 +83,7 @@ class GameDetailSerializer(GameListSerializer):
         teams = [team for team in game.teams.all() if team.members.all()]
         return TeamSerializer(teams, many=True, context=self.context).data
 
+    @extend_schema_field(PhotoSerializer(many=True))
     def get_photos(self, game):
         request = self.context.get('request')
         photos = []
