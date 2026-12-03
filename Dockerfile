@@ -8,7 +8,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 # Устанавливаем системные зависимости
-RUN apt-get update && apt-get install -y \
+# (apt-get upgrade подтягивает исправления безопасности системных библиотек базового образа)
+RUN apt-get update && apt-get upgrade -y && apt-get install -y \
     gcc \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
@@ -17,7 +18,10 @@ RUN apt-get update && apt-get install -y \
 COPY requirements.txt .
 
 # Устанавливаем Python-зависимости
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt \
+    # setuptools и wheel нужны только для сборки пакетов, а не для работы приложения;
+    # без них в образе нет их уязвимых вложенных библиотек
+    && pip uninstall -y setuptools wheel
 
 # Непривилегированный пользователь, от имени которого работает приложение
 RUN useradd --system --uid 10001 --user-group --no-create-home app
