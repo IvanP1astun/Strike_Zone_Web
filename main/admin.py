@@ -147,10 +147,16 @@ class ProfileAdmin(admin.ModelAdmin):
             'fields': ('user',)
         }),
         (_('Личная информация'), {
-            'fields': ('avatar', 'first_name', 'last_name', 'phone_number', 'birth_date', 'callsign')
+            'fields': ('avatar', 'phone_number', 'birth_date', 'callsign')
         }),
         (_('Права и роли'), {
             'fields': ('role',)
+        }),
+        (_('Уведомления'), {
+            'fields': (
+                'notify_email', 'notify_telegram', 'notify_news',
+                'notification_language', 'telegram_chat_id',
+            )
         }),
         (_('Дополнительно'), {
             'fields': ('bio', 'created_at', 'updated_at')

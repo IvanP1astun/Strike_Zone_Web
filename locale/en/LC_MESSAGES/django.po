@@ -16,6 +16,9 @@ msgstr "Personal information"
 msgid "Права и роли"
 msgstr "Permissions and roles"
 
+msgid "Уведомления"
+msgstr "Notifications"
+
 msgid "Дополнительно"
 msgstr "Additional"
 
@@ -1137,9 +1140,6 @@ msgstr "Current avatar:"
 
 msgid "Сохранить изменения"
 msgstr "Save changes"
-
-msgid "Уведомления"
-msgstr "Notifications"
 
 msgid "Сообщения о регистрации, освободившемся месте, изменении или отмене игры и напоминание за день до игры."
 msgstr "Messages about registration, a freed place, a changed or cancelled game and a reminder the day before the game."
