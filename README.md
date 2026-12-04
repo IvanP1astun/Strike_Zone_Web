@@ -156,7 +156,16 @@ Version 1 is served under `/api/v1/` (Django REST framework, schema by drf-spect
 | `GET /api/v1/news/`, `/news/{id}/` | published news |
 | `GET /api/v1/guns/`, `/equipment/`, `/accessories/`, `/modules/` | catalog sections |
 
-List endpoints take the same parameters as the site catalog: `q` (search), `min_price`, `max_price`, `sort`, `in_stock` (products) and `upcoming` (games), plus `page` and `page_size` (up to 100). Anonymous requests are limited to `API_ANON_THROTTLE` (default `120/min`). In this version the API is read-only.
+Endpoints for a logged-in user (header `Authorization: Token <token>`; the token comes from `POST /api/v1/auth/token/` with `username` and `password`, login attempts are limited to `API_AUTH_THROTTLE`, default `10/min`; `POST /api/v1/auth/token/revoke/` deletes it):
+
+| Endpoint | Content |
+|---|---|
+| `GET`, `PATCH /api/v1/me/` | profile, statistics and notification settings |
+| `GET /api/v1/me/registrations/` | my registrations |
+| `GET`, `POST`, `PATCH`, `DELETE /api/v1/games/{id}/register/` | see, create, change or cancel my registration: the same rules as the site (limit of places, waiting list, notifications) |
+| `/api/v1/me/gear/`, `/me/gear/{id}/measurements/`, `/me/measurements/{id}/` | my weapons and chronograph measurements (energy in joules is calculated) |
+
+List endpoints take the same parameters as the site catalog: `q` (search), `min_price`, `max_price`, `sort`, `in_stock` (products) and `upcoming` (games), plus `page` and `page_size` (up to 100). Anonymous requests are limited to `API_ANON_THROTTLE` (default `120/min`).
 
 ```bash
 curl "https://example.com/api/v1/games/?upcoming=1&sort=price_asc"
