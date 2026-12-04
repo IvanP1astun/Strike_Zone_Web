@@ -87,7 +87,7 @@ class GameViewSet(CatalogFilterMixin, viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         queryset = AirsoftGame.objects.filter(is_active=True).annotate(
             rating_avg=Avg('ratings__value'), rating_total=Count('ratings', distinct=True),
-        )
+        ).order_by('date', 'name', 'id')  # explicit: aggregation drops the model ordering
         if self.action == 'retrieve':
             members = GameRegistration.objects.filter(
                 participation_status='yes', is_waitlisted=False
@@ -107,7 +107,7 @@ class ProductViewSet(CatalogFilterMixin, viewsets.ReadOnlyModelViewSet):
     retrieve=extend_schema(summary='One gun'),
 )
 class GunViewSet(ProductViewSet):
-    queryset = Gun.objects.all()
+    queryset = Gun.objects.order_by('name', 'id')
     serializer_class = GunSerializer
     search_fields = ['name', 'model', 'brand', 'description']
 
@@ -117,7 +117,7 @@ class GunViewSet(ProductViewSet):
     retrieve=extend_schema(summary='One equipment item'),
 )
 class EquipmentViewSet(ProductViewSet):
-    queryset = AirsoftEquipment.objects.all()
+    queryset = AirsoftEquipment.objects.order_by('name', 'id')
     serializer_class = EquipmentSerializer
 
 
@@ -126,7 +126,7 @@ class EquipmentViewSet(ProductViewSet):
     retrieve=extend_schema(summary='One accessory'),
 )
 class AccessoryViewSet(ProductViewSet):
-    queryset = GunAccessory.objects.all()
+    queryset = GunAccessory.objects.order_by('name', 'id')
     serializer_class = AccessorySerializer
 
 
@@ -135,5 +135,5 @@ class AccessoryViewSet(ProductViewSet):
     retrieve=extend_schema(summary='One module'),
 )
 class ModuleViewSet(ProductViewSet):
-    queryset = GunModule.objects.all()
+    queryset = GunModule.objects.order_by('name', 'id')
     serializer_class = ModuleSerializer
