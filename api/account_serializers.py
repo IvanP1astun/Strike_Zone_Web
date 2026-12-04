@@ -87,11 +87,11 @@ class RegisterInputSerializer(serializers.Serializer):
     """Fields accepted when registering for a game (the same rules as the site form)."""
 
     participation_status = serializers.ChoiceField(
-        choices=[value for value, _label in GameRegistration.STATUS_CHOICES], default='yes',
+        choices=GameRegistration.STATUS_CHOICES, default='yes',
     )
     has_car = serializers.BooleanField(default=False)
     has_equipment = serializers.ChoiceField(
-        choices=[value for value, _label in GameRegistration.EQUIPMENT_CHOICES], default='no',
+        choices=GameRegistration.EQUIPMENT_CHOICES, default='no',
     )
     comment = serializers.CharField(allow_blank=True, default='')
     phone_number = serializers.CharField(max_length=20, required=False, allow_blank=True)
@@ -104,11 +104,11 @@ class RegisterUpdateSerializer(serializers.Serializer):
     """Fields that can be changed in an existing registration."""
 
     participation_status = serializers.ChoiceField(
-        choices=[value for value, _label in GameRegistration.STATUS_CHOICES], required=False,
+        choices=GameRegistration.STATUS_CHOICES, required=False,
     )
     has_car = serializers.BooleanField(required=False)
     has_equipment = serializers.ChoiceField(
-        choices=[value for value, _label in GameRegistration.EQUIPMENT_CHOICES], required=False,
+        choices=GameRegistration.EQUIPMENT_CHOICES, required=False,
     )
     comment = serializers.CharField(allow_blank=True, required=False)
 

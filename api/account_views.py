@@ -62,7 +62,6 @@ class TokenRevokeView(APIView):
 @extend_schema_view(
     get=extend_schema(summary='My profile and statistics'),
     patch=extend_schema(summary='Change my profile and notification settings'),
-    put=extend_schema(exclude=True),
 )
 class MeView(RetrieveUpdateAPIView):
     serializer_class = MeSerializer
@@ -208,6 +207,8 @@ class GearViewSet(viewsets.ModelViewSet):
     http_method_names = ['get', 'post', 'patch', 'delete', 'head', 'options']
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):  # building the API schema, no user
+            return PlayerGear.objects.none()
         return PlayerGear.objects.filter(owner=self.request.user).prefetch_related('measurements')
 
     def perform_create(self, serializer):
@@ -241,4 +242,6 @@ class MeasurementViewSet(mixins.DestroyModelMixin, viewsets.GenericViewSet):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
+        if getattr(self, 'swagger_fake_view', False):  # building the API schema, no user
+            return ChronoMeasurement.objects.none()
         return ChronoMeasurement.objects.filter(gear__owner=self.request.user)
