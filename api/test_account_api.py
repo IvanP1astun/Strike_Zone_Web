@@ -194,7 +194,8 @@ def test_register_twice_is_a_conflict(api):
 
 
 def test_phone_is_required(api, user):
-    Profile.objects.filter(user=user).update(phone_number='')
+    user.profile.phone_number = ''
+    user.profile.save()
     game = make_game()
     response = api.post(BASE + 'games/%d/register/' % game.id, {}, format='json')
     assert response.status_code == 400 and 'phone_number' in response.json()
@@ -223,7 +224,8 @@ def test_invalid_registration_input(api, body):
 
 def test_cannot_register_for_hidden_or_finished_games(api):
     hidden = make_game(is_active=False)
-    finished = make_game(status='finished')
+    finished = make_game()
+    AirsoftGame.objects.filter(pk=finished.pk).update(status='finished')
     assert api.post(BASE + 'games/%d/register/' % hidden.id, {}, format='json').status_code == 404
     assert api.post(BASE + 'games/%d/register/' % finished.id, {}, format='json').status_code == 409
 
@@ -238,14 +240,16 @@ def test_get_my_registration(api):
 
 def test_change_registration(api, django_capture_on_commit_callbacks):
     game = make_game()
-    api.post(BASE + 'games/%d/register/' % game.id, {}, format='json')
-    mail.outbox.clear()
-    with django_capture_on_commit_callbacks(execute=True):
-        response = api.patch(BASE + 'games/%d/register/' % game.id, {'participation_status': 'no'}, format='json')
-    assert response.status_code == 200 and response.json()['participation_status'] == 'no'
+    api.post(BASE + 'games/%d/register/' % game.id, {'participation_status': 'no'}, format='json')
     game.refresh_from_db()
     assert game.registered_players == 0
-    assert len(mail.outbox) == 1
+    mail.outbox.clear()
+    with django_capture_on_commit_callbacks(execute=True):
+        response = api.patch(BASE + 'games/%d/register/' % game.id, {'participation_status': 'yes'}, format='json')
+    assert response.status_code == 200 and response.json()['participation_status'] == 'yes'
+    game.refresh_from_db()
+    assert game.registered_players == 1
+    assert len(mail.outbox) == 1  # the place is confirmed by email
     assert api.patch(BASE + 'games/%d/register/' % game.id, {'participation_status': 'zzz'}, format='json').status_code == 400
 
 
@@ -270,10 +274,11 @@ def test_cancel_gives_the_place_to_the_waiting_list(api):
 
 
 def test_cannot_cancel_after_the_game(api, user):
-    game = make_game(status='finished')
+    game = make_game()
     GameRegistration.objects.create(
         game=game, user=user, first_name='И', last_name='Т', phone_number='+79001112233', participation_status='yes',
     )
+    AirsoftGame.objects.filter(pk=game.pk).update(status='finished')
     assert api.delete(BASE + 'games/%d/register/' % game.id).status_code == 409
     assert GameRegistration.objects.count() == 1
 
