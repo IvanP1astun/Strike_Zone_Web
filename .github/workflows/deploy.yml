@@ -147,12 +147,15 @@ jobs:
           cat > remote_deploy.sh << 'ENDSSH'
           set -e
           cd "$HOME/Strike_Zone_Web"
-          echo "🔄 Saving local changes..."
-          git stash || true
-          echo "🔄 Pulling latest code..."
-          git pull origin main
-          echo "🔄 Restoring local changes..."
-          git stash pop || true
+          echo "🔄 Updating code to origin/main..."
+          # The server must not keep its own edits of tracked files: make the working
+          # tree identical to main (untracked files such as .env and media are kept).
+          git fetch origin main
+          if ! git diff --quiet HEAD 2>/dev/null; then
+            echo "⚠️ Local changes on the server will be discarded:"
+            git status --short
+          fi
+          git reset --hard origin/main
           echo "🔄 Rebuilding containers..."
           docker compose down
           docker compose up -d --build
