@@ -122,25 +122,68 @@ jobs:
           chmod 600 ~/.ssh/id_rsa
           # Добавляем || true, чтобы падение ssh-keyscan (из-за плохого интернета) не ломало весь шаг
           ssh-keyscan -p 2222 ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts || true
-      - name: 🚀 Deploy to Server
+      - name: 📡 Wait for the server (SSH port reachable through Tailscale)
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
         run: |
-          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no -p 2222 ${{ secrets.SERVER_USER }}@${{ secrets.SERVER_HOST }} << 'ENDSSH'
-            cd /home/${{ secrets.SERVER_USER }}/Strike_Zone_Web
-            echo "🔄 Saving local changes..."
-            git stash || true
-            echo "🔄 Pulling latest code..."
-            git pull origin main
-            echo "🔄 Restoring local changes..."
-            git stash pop || true
-            echo "🔄 Rebuilding containers..."
-            docker compose down
-            docker compose up -d --build
-            echo "📊 Running migrations..."
-            docker compose exec -T web python manage.py migrate
-            echo "📦 Collecting static files..."
-            docker compose exec -T web python manage.py collectstatic --noinput
-            echo "✅ Deploy completed!"
+          # The server is a laptop: it may be asleep or offline. Give it a few minutes
+          # and fail with a clear message instead of a bare "Connection timed out".
+          for attempt in $(seq 1 10); do
+            if timeout 10 bash -c "exec 3<>/dev/tcp/${SERVER_HOST}/2222" 2>/dev/null; then
+              echo "✅ Server is reachable (attempt ${attempt})"
+              exit 0
+            fi
+            echo "⏳ Server is not reachable yet (attempt ${attempt}/10), retrying in 20 s..."
+            sleep 20
+          done
+          echo "::error title=Server unreachable::${SERVER_HOST}:2222 did not answer for ~5 minutes. Check that the server is powered on, not asleep, online and connected to Tailscale, then re-run the failed job."
+          exit 1
+
+      - name: 🚀 Deploy to Server
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+        run: |
+          cat > remote_deploy.sh << 'ENDSSH'
+          set -e
+          cd "$HOME/Strike_Zone_Web"
+          echo "🔄 Saving local changes..."
+          git stash || true
+          echo "🔄 Pulling latest code..."
+          git pull origin main
+          echo "🔄 Restoring local changes..."
+          git stash pop || true
+          echo "🔄 Rebuilding containers..."
+          docker compose down
+          docker compose up -d --build
+          echo "📊 Running migrations..."
+          docker compose exec -T web python manage.py migrate
+          echo "📦 Collecting static files..."
+          docker compose exec -T web python manage.py collectstatic --noinput
+          echo "✅ Deploy completed!"
           ENDSSH
+
+          # Retry only when SSH itself fails to connect or drops (exit code 255).
+          # A failing command on the server (exit code 1 and so on) is not retried.
+          for attempt in 1 2 3; do
+            set +e
+            ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no \
+                -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
+                -p 2222 "${SERVER_USER}@${SERVER_HOST}" 'bash -s' < remote_deploy.sh
+            code=$?
+            set -e
+            if [ "$code" -eq 0 ]; then
+              exit 0
+            elif [ "$code" -eq 255 ]; then
+              echo "⚠️ SSH connection failed (attempt ${attempt}/3), retrying in 30 s..."
+              sleep 30
+            else
+              echo "::error title=Deploy failed::The deploy script exited with code ${code}. See the log above."
+              exit "$code"
+            fi
+          done
+          echo "::error title=SSH failed::Could not keep an SSH connection to the server after 3 attempts."
+          exit 1
 
   notify-telegram:
     runs-on: ubuntu-latest
