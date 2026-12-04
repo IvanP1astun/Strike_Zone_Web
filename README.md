@@ -2,7 +2,7 @@
 
 
 A web portal for an airsoft community: news, a catalog of games and gear, game registration and player profiles.
-The interface is in Russian.
+The interface is available in Russian, English and Japanese. Architecture notes and diagrams: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 Test deployment: <https://szw.tailf3363e.ts.net/>
 
@@ -36,11 +36,12 @@ Test deployment: <https://szw.tailf3363e.ts.net/>
 | Area | Technology |
 | --- | --- |
 | Backend | Python 3.11 (Docker) / 3.12 (CI), Django 5.2 |
+| REST API | Django REST framework, drf-spectacular (OpenAPI / Swagger) |
 | Database | PostgreSQL (SQLite is supported for quick local development) |
 | Frontend | Django templates, Bootstrap 5 |
 | Serving | Gunicorn behind Nginx |
 | Containers | Docker, Docker Compose |
-| Quality | pytest + pytest-django, flake8 |
+| Quality | pytest + pytest-django + pytest-cov, flake8, pip-audit, Trivy image scan |
 | CI/CD | GitHub Actions, Docker Hub, Tailscale + SSH deployment, Telegram deploy notifications |
 
 ## Quick start with Docker
@@ -224,6 +225,8 @@ Required repository secrets: `DOCKER_USERNAME`, `DOCKER_PASSWORD`, `TAILSCALE_AU
 │   ├── management/commands/  # setup_permissions, update_game_status
 │   ├── templates/            # HTML templates
 │   └── tests/                # pytest tests (auth, forms, models, views, notifications)
+├── api/                      # REST API v1 (DRF): serializers, views, tests
+├── docs/                     # ARCHITECTURE.md: diagrams and design decisions
 ├── locale/                   # Translations (en, ja): django.po sources and compiled django.mo
 ├── scripts/translations.py   # extract / compile / check translations (no gettext needed)
 ├── scripts/backup.sh, restore.sh, verify_backup.sh   # database and media backups
