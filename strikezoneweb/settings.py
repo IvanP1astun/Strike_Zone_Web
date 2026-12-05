@@ -100,6 +100,10 @@ if EMAIL_HOST:
 else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 EMAIL_TIMEOUT = 10
+# Site administrators who get an email about every new user (comma-separated)
+ADMIN_NOTIFY_EMAILS = [
+    e.strip() for e in os.getenv('ADMIN_NOTIFY_EMAILS', '').split(',') if e.strip()
+]
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'StrikeZone <noreply@localhost>')
 
 

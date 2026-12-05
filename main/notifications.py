@@ -1,6 +1,7 @@
 import logging
 import requests
 from django.conf import settings
+from django.core.mail import send_mail
 
 logger = logging.getLogger(__name__)
 
@@ -46,3 +47,16 @@ def send_telegram_to(chat_id, text):
         logger.warning('Telegram: нет токена бота или chat_id — сообщение пропущено')
         return False
     return _post_telegram(token, chat_id, text)
+
+
+def send_admin_email(subject, message):
+    """Email the site administrators (ADMIN_NOTIFY_EMAILS); never raises."""
+    recipients = getattr(settings, 'ADMIN_NOTIFY_EMAILS', None)
+    if not recipients:
+        return False
+    try:
+        send_mail(subject, message, None, recipients, fail_silently=False)
+        return True
+    except Exception:
+        logger.exception('Не удалось отправить письмо администраторам')
+        return False

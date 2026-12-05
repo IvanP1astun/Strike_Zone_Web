@@ -29,7 +29,7 @@ Test deployment: <https://szw.tailf3363e.ts.net/>
 - **Roles.** Regular players, a `moderators` group (created by a management command) and staff.
 - **Languages.** Russian (default), English and Japanese. The language is chosen in the header and remembered in a cookie; the first visit follows the browser language.
 - **Health check.** `GET /health/` returns 200 `{"status": "ok"}` when the app can reach the database and 503 otherwise; Docker Compose uses it as the `web` container healthcheck (nginx starts only after `web` is healthy).
-- **Telegram notifications.** A message is sent when a new user registers (optional).
+- **New-user alerts.** Administrators listed in `ADMIN_NOTIFY_EMAILS` get an email when a new user registers; a Telegram message is sent too if the bot is configured (both optional).
 
 ## Tech stack
 
@@ -102,6 +102,7 @@ All settings come from environment variables (a `.env` file is loaded automatica
 | `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | PostgreSQL credentials. | `strikezone`, `postgres`, empty |
 | `DB_HOST`, `DB_PORT` | PostgreSQL host and port (Compose sets `db:5432`). | `localhost`, `5432` |
 | `LOG_DIR` | Directory for `django.log`. | `./logs` |
+| `ADMIN_NOTIFY_EMAILS` | Comma-separated emails that get a message about every new user (needs the `EMAIL_*` settings below). | empty (disabled) |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Enable Telegram notifications. | empty (disabled) |
 
 ## Notifications (email and Telegram)
