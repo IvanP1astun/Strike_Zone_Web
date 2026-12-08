@@ -156,7 +156,11 @@ jobs:
             git status --short
           fi
           git reset --hard origin/main
+          echo "💾 Backing up the database before deploy..."
+          # A failed backup is reported but does not stop the deploy (for example on the very first run).
+          bash scripts/backup.sh || echo "⚠️ Backup failed or the database is not running - continuing"
           echo "🔄 Rebuilding containers..."
+          # No "-v": named volumes (the database) must survive a redeploy.
           docker compose down
           docker compose up -d --build
           echo "📊 Running migrations..."

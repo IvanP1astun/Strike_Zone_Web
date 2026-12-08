@@ -1,3 +1,7 @@
+# The project name decides the names of volumes and networks (strike_zone_web_postgres_data).
+# Pinned so that running compose from another folder name never creates a new, empty database.
+name: strike_zone_web
+
 services:
   web:
     build:
