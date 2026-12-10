@@ -173,7 +173,7 @@ def catalog(request):
             "color": "#dc3545",
         },
         {
-            "name": _("Аксессуары 3D печать"),
+            "name": _("Аксессуары 3D-печати"),
             "icon": "🖨️",
             "description": _("Индивидуальные детали, апгрейды, кастом"),
             "count": GunModule.objects.count(),
@@ -181,7 +181,7 @@ def catalog(request):
             "color": "#fd7e14",
         },
         {
-            "name": _("Страйкбольные привода"),
+            "name": _("Страйкбольные приводы"),
             "icon": "🔫",
             "description": _("AEG, GBB, HPA, снайперские винтовки"),
             "count": Gun.objects.count(),
@@ -259,7 +259,7 @@ def catalog_games(request):
 def catalog_modules(request):
     """Список 3D-печати и модулей"""
     return _section(
-        request, GunModule.objects.all(), _("Аксессуары 3D печать"), "🖨️",
+        request, GunModule.objects.all(), _("Аксессуары 3D-печати"), "🖨️",
         ["name", "description"], kind="module",
     )
 
@@ -267,7 +267,7 @@ def catalog_modules(request):
 def catalog_guns(request):
     """Список страйкбольных приводов"""
     return _section(
-        request, Gun.objects.all(), _("Страйкбольные привода"), "🔫",
+        request, Gun.objects.all(), _("Страйкбольные приводы"), "🔫",
         ["name", "brand", "model", "description"], kind="gun",
     )
 

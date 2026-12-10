@@ -6,10 +6,10 @@ from .models import AirsoftEquipment, FavoriteItem, Gun, GunAccessory, GunModule
 
 # URL slug -> (model, section title, icon)
 FAVORITE_KINDS = {
-    'gun': (Gun, _('Страйкбольные привода'), '🔫'),
+    'gun': (Gun, _('Страйкбольные приводы'), '🔫'),
     'accessory': (GunAccessory, _('Аксессуары для приводов'), '🧩'),
     'equipment': (AirsoftEquipment, _('Страйкбольное оборудование'), '🛡️'),
-    'module': (GunModule, _('Аксессуары 3D печать'), '🖨️'),
+    'module': (GunModule, _('Аксессуары 3D-печати'), '🖨️'),
 }
 
 
