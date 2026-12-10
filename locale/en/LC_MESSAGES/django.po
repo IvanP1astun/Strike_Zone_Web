@@ -40,7 +40,7 @@ msgstr "Soonest"
 msgid "Сначала поздние"
 msgstr "Latest first"
 
-msgid "Страйкбольные привода"
+msgid "Страйкбольные приводы"
 msgstr "Airsoft guns"
 
 msgid "Аксессуары для приводов"
@@ -49,7 +49,7 @@ msgstr "AEG accessories"
 msgid "Страйкбольное оборудование"
 msgstr "Airsoft equipment"
 
-msgid "Аксессуары 3D печать"
+msgid "Аксессуары 3D-печати"
 msgstr "3D printed accessories"
 
 msgid "Заголовок"
@@ -193,14 +193,8 @@ msgstr "User profiles"
 msgid "Тег"
 msgstr "Tag"
 
-msgid "Страйбольное привод"
+msgid "Страйкбольный привод"
 msgstr "Airsoft AEG"
-
-msgid "Страйбольные привода"
-msgstr "Airsoft AEGs"
-
-msgid "Страйбольное оборудование"
-msgstr "Airsoft equipment"
 
 msgid "Аксессуар для привода"
 msgstr "AEG accessory"
@@ -325,7 +319,7 @@ msgstr "Site news"
 msgid "Профиль %(username)s"
 msgstr "Profile of %(username)s"
 
-msgid "Страйбольное оружие"
+msgid "Страйкбольное оружие"
 msgstr "Airsoft gun"
 
 msgid "Модель"
@@ -358,13 +352,10 @@ msgstr "Material"
 msgid "Тэги"
 msgstr "Tags"
 
-msgid "Страйбольные игры"
-msgstr "Airsoft games"
-
-msgid "Страйбольные аксессуары"
+msgid "Страйкбольные аксессуары"
 msgstr "Airsoft accessories"
 
-msgid "Страйбольные модули"
+msgid "Страйкбольные модули"
 msgstr "Airsoft modules"
 
 msgid "Предстоит"
@@ -1042,7 +1033,7 @@ msgstr "Back to home"
 msgid "О сайте"
 msgstr "About the site"
 
-msgid "Группа энтузиастов страйбольного дела. Собираемся играем, в планах начать принимать участие в крупных проектах. Так же планируется создание сообщества и проведение мероприятий."
+msgid "Группа энтузиастов страйкбольного дела. Собираемся играть, в планах начать принимать участие в крупных проектах. Также планируется создание сообщества и проведение мероприятий."
 msgstr "A group of airsoft enthusiasts. We get together to play, and we plan to take part in larger events. We also plan to build a community and organize events."
 
 msgid "Главная страница"
@@ -1078,7 +1069,7 @@ msgstr "Our rules"
 msgid "Правила сайта"
 msgstr "Site rules"
 
-msgid "Cамовыражение."
+msgid "Самовыражение."
 msgstr "Self-expression."
 
 msgid "Многообразие."

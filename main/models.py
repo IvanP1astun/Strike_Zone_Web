@@ -188,13 +188,13 @@ class Tag(models.Model):
 
 
 class Gun(models.Model):
-    """Страйбольное оружие"""
+    """Страйкбольное оружие"""
 
     name = models.CharField(
         max_length=MAX_NAME_LENGTH,
         unique=True,
-        help_text=_("Страйбольное оружие"),
-        verbose_name=_("Страйбольное оружие"),
+        help_text=_("Страйкбольное оружие"),
+        verbose_name=_("Страйкбольное оружие"),
     )
     model = models.CharField(max_length=100, verbose_name=_("Модель"), blank=True)
     brand = models.CharField(max_length=100, verbose_name=_("Бренд"), blank=True)
@@ -209,8 +209,8 @@ class Gun(models.Model):
     )
 
     class Meta:
-        verbose_name = _("Страйбольное привод")
-        verbose_name_plural = _("Страйбольные привода")
+        verbose_name = _("Страйкбольный привод")
+        verbose_name_plural = _("Страйкбольные приводы")
         ordering = ["name"]
 
     def __str__(self):
@@ -242,8 +242,8 @@ class AirsoftEquipment(models.Model):
     )
 
     class Meta:
-        verbose_name = _("Страйбольное оборудование")
-        verbose_name_plural = _("Страйбольное оборудование")
+        verbose_name = _("Страйкбольное оборудование")
+        verbose_name_plural = _("Страйкбольное оборудование")
 
     def __str__(self):
         return self.name
@@ -311,19 +311,19 @@ class Catalog(models.Model):
     description = models.TextField(verbose_name=_("Описание"))
     tags = models.ManyToManyField("Tag", blank=True, verbose_name=_("Тэги"))
     guns = models.ManyToManyField(
-        "Gun", blank=True, verbose_name=_("Страйбольные привода")
+        "Gun", blank=True, verbose_name=_("Страйкбольные приводы")
     )
     airsoft_equipment = models.ManyToManyField(
-        "AirsoftEquipment", blank=True, verbose_name=_("Страйбольное оборудование")
+        "AirsoftEquipment", blank=True, verbose_name=_("Страйкбольное оборудование")
     )
     airsoft_games = models.ManyToManyField(
-        "AirsoftGame", blank=True, verbose_name=_("Страйбольные игры")
+        "AirsoftGame", blank=True, verbose_name=_("Страйкбольные игры")
     )
     guns_accessories = models.ManyToManyField(
-        "GunAccessory", blank=True, verbose_name=_("Страйбольные аксессуары")
+        "GunAccessory", blank=True, verbose_name=_("Страйкбольные аксессуары")
     )
     guns_modules = models.ManyToManyField(
-        "GunModule", blank=True, verbose_name=_("Страйбольные модули")
+        "GunModule", blank=True, verbose_name=_("Страйкбольные модули")
     )
 
     class Meta:
@@ -806,7 +806,7 @@ class Favorite(models.Model):
         related_name="user_favorites",
     )
     airsoft_gun = models.ForeignKey(
-        Gun, on_delete=models.CASCADE, verbose_name=_("Страйбольное оружие")
+        Gun, on_delete=models.CASCADE, verbose_name=_("Страйкбольное оружие")
     )
 
     class Meta:

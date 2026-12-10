@@ -11,16 +11,23 @@
         <ul class="list-unstyled small">
           <li><a href="{% url 'home' %}" class="text-decoration-none text-muted">{% translate "Главная" %}</a></li>
           <li><a href="{% url 'catalog' %}" class="text-decoration-none text-muted">{% translate "Каталог" %}</a></li>
+          <li><a href="{% url 'games_calendar' %}" class="text-decoration-none text-muted">{% translate "Календарь" %}</a></li>
+          <li><a href="{% url 'about' %}" class="text-decoration-none text-muted">{% translate "О нас" %}</a></li>
           <li><a href="{% url 'rules' %}" class="text-decoration-none text-muted">{% translate "Правила" %}</a></li>
+          {% if not user.is_authenticated %}
+          <li><a href="{% url 'register' %}" class="text-decoration-none text-muted">{% translate "Регистрация" %}</a></li>
+          {% endif %}
         </ul>
       </div>
+      {% if contact_email or contact_telegram %}
       <div class="col-md-4">
         <h6>{% translate "Контакты" %}</h6>
-        <ul class="list-unstyled small text-muted">
-          <li><i class="bi bi-envelope me-2"></i>info@strikezone.ru</li>
-          <li><i class="bi bi-telegram me-2"></i>@strikezone</li>
+        <ul class="list-unstyled small">
+          {% if contact_email %}<li><i class="bi bi-envelope me-2 text-muted"></i><a href="mailto:{{ contact_email }}" class="text-decoration-none text-muted">{{ contact_email }}</a></li>{% endif %}
+          {% if contact_telegram %}<li><i class="bi bi-telegram me-2 text-muted"></i><a href="https://t.me/{{ contact_telegram }}" class="text-decoration-none text-muted" rel="noopener">@{{ contact_telegram }}</a></li>{% endif %}
         </ul>
       </div>
+      {% endif %}
     </div>
     <hr class="border-secondary">
     <div class="text-center text-muted small">

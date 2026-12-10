@@ -100,6 +100,9 @@ if EMAIL_HOST:
 else:
     EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 EMAIL_TIMEOUT = 10
+# Contacts in the site footer (leave empty to hide)
+CONTACT_EMAIL = os.getenv('CONTACT_EMAIL', 'info@strikezone.ru')
+CONTACT_TELEGRAM = os.getenv('CONTACT_TELEGRAM', '@strikezone')
 # Site administrators who get an email about every new user (comma-separated)
 ADMIN_NOTIFY_EMAILS = [
     e.strip() for e in os.getenv('ADMIN_NOTIFY_EMAILS', '').split(',') if e.strip()
@@ -218,6 +221,7 @@ TEMPLATES = [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'main.context_processors.site_contacts',
             ],
         },
     },
