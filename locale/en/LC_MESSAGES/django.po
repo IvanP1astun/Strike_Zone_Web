@@ -979,20 +979,23 @@ msgstr "An airsoft portal for organizing games and community."
 msgid "Навигация"
 msgstr "Navigation"
 
+msgid "Календарь"
+msgstr "Calendar"
+
+msgid "О нас"
+msgstr "About us"
+
 msgid "Правила"
 msgstr "Rules"
+
+msgid "Регистрация"
+msgstr "Sign up"
 
 msgid "Контакты"
 msgstr "Contacts"
 
 msgid "Все права защищены."
 msgstr "All rights reserved."
-
-msgid "Календарь"
-msgstr "Calendar"
-
-msgid "О нас"
-msgstr "About us"
 
 msgid "Язык интерфейса"
 msgstr "Interface language"
@@ -1008,9 +1011,6 @@ msgstr "Log out"
 
 msgid "Войти"
 msgstr "Log in"
-
-msgid "Регистрация"
-msgstr "Sign up"
 
 msgid "Навигация по страницам"
 msgstr "Pagination"
@@ -1066,32 +1066,71 @@ msgstr "Publish immediately"
 msgid "Наши правила"
 msgstr "Our rules"
 
+msgid "Безопасность на игре"
+msgstr "Safety on the field"
+
+msgid "Защита глаз обязательна."
+msgstr "Eye protection is mandatory."
+
+msgid "На игровом поле очки или маска, закрывающие глаза, нужны всегда, в том числе в зонах отдыха, пока там возможна стрельба."
+msgstr "Goggles or a mask covering the eyes must be worn on the field at all times, including in rest areas while shooting is still possible there."
+
+msgid "Лимит мощности."
+msgstr "Power limit."
+
+msgid "Мощность привода не должна превышать лимит, указанный в анонсе игры. Перед игрой организатор может проверить привод на хронографе."
+msgstr "The power of your replica must not exceed the limit stated in the game announcement. The organizer may check it on a chronograph before the game."
+
+msgid "Команда «Стоп»."
+msgstr "The \"Stop\" call."
+
+msgid "Услышали «Стоп» — немедленно прекратите стрельбу, опустите оружие и ждите сигнала организатора."
+msgstr "If you hear \"Stop\", stop shooting immediately, lower your weapon and wait for the organizer's signal."
+
+msgid "Безопасные зоны."
+msgstr "Safe zones."
+
+msgid "Вне игрового поля оружие должно быть разряжено и стоять на предохранителе. Стрельба разрешена только на поле."
+msgstr "Outside the field your weapon must be unloaded and on safety. Shooting is allowed only on the field."
+
+msgid "Честная игра."
+msgstr "Fair play."
+
+msgid "Попали под выстрел — сообщите об этом и выйдите из игры. Не спорьте с попаданиями и с решениями судей."
+msgstr "If you are hit, say so and leave the game. Do not argue about hits or the referees' decisions."
+
+msgid "Возраст и допуск."
+msgstr "Age and admission."
+
+msgid "Ограничения по возрасту и допуск несовершеннолетних указаны в анонсе игры. Организатор вправе отказать в участии."
+msgstr "Age limits and the admission of minors are stated in the game announcement. The organizer may refuse participation."
+
 msgid "Правила сайта"
 msgstr "Site rules"
 
-msgid "Самовыражение."
-msgstr "Self-expression."
+msgid "Один человек — один аккаунт."
+msgstr "One person, one account."
 
-msgid "Многообразие."
-msgstr "Diversity."
+msgid "Указывайте настоящие позывной и контакты, чтобы организатор мог связаться с вами."
+msgstr "Use your real callsign and contacts so that the organizer can reach you."
 
-msgid "Творчество."
-msgstr "Creativity."
+msgid "Отменяйте запись заранее."
+msgstr "Cancel in advance."
 
-msgid "Личность."
-msgstr "Individuality."
+msgid "Если планы изменились, измените статус участия: освободившееся место получит игрок из листа ожидания."
+msgstr "If your plans change, update your participation status: the freed place goes to a player from the waiting list."
 
-msgid "У наших пользователей должна быть возможность создать что-то своё, выразить себя, свои мысли."
-msgstr "Our users should be able to create something of their own and express themselves and their thoughts."
+msgid "Уважение в комментариях."
+msgstr "Be respectful in comments."
 
-msgid "Мы уважаем и приветствуем разные мнения и культуры. Блогикум — это место, объединяющее самых разных людей. Поделитесь своим уникальным взглядом на мир."
-msgstr "We respect and welcome different opinions and cultures. Blogikum is a place that brings together very different people. Share your unique view of the world."
+msgid "Без оскорблений и рекламы. Организатор может удалить сообщения и фотографии, нарушающие правила."
+msgstr "No insults or advertising. The organizer may remove messages and photos that break the rules."
 
-msgid "Не важно, в какой области вы творите. Наши инструменты помогут вам раскрыть талант максимально просто и комфортно."
-msgstr "It does not matter what field you create in. Our tools will help you show your talent as simply and comfortably as possible."
+msgid "Фотографии."
+msgstr "Photos."
 
-msgid "Мы сохраним ваши сокровенные мысли в тайне. Делитесь своей информацией только с теми, кого выбрали. Как и насколько засекречивать вашу личную информацию — определяете вы и только вы."
-msgstr "We will keep your innermost thoughts private. Share your information only with those you choose. How much and how to protect your personal information is up to you and only you."
+msgid "Загружайте только свои снимки или снимки с согласия автора. Не публикуйте фото людей, которые против."
+msgstr "Upload only your own photos or photos taken with the author's consent. Do not publish photos of people who object."
 
 msgid "Нет соединения"
 msgstr "No connection"
