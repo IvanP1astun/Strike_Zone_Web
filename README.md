@@ -245,3 +245,4 @@ Required repository secrets: `DOCKER_USERNAME`, `DOCKER_PASSWORD`, `TAILSCALE_AU
 
 - `python manage.py setup_permissions` creates the `moderators` group with its permissions.
 - `python manage.py update_game_status` recalculates the status of all games (can be scheduled with cron).
+- `python manage.py seed_demo --yes` adds demo games (with coordinates and a finished game with a report), news and catalog items so that an empty site can be shown or photographed. It can be repeated safely, does not notify subscribers and never touches your own data; `--clear` removes only the demo items.
