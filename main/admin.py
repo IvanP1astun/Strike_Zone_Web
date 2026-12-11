@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.contrib.auth import get_user_model
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.utils.translation import gettext_lazy as _
 
 from .models import (
@@ -217,3 +219,32 @@ class PlayerGearAdmin(admin.ModelAdmin):
     list_filter = ['kind']
     search_fields = ['name', 'owner__username']
     inlines = [ChronoMeasurementInline]
+
+
+# ===== PROFILE ПРЯМО В КАРТОЧКЕ ПОЛЬЗОВАТЕЛЯ =====
+
+class ProfileInline(admin.StackedInline):
+    """Позывной, роль и каналы уведомлений редактируются вместе с пользователем."""
+
+    model = Profile
+    can_delete = False
+    max_num = 1
+    extra = 1
+    exclude = ['telegram_link_token']
+    readonly_fields = ['created_at', 'updated_at']
+
+
+User = get_user_model()
+admin.site.unregister(User)
+
+
+@admin.register(User)
+class UserAdmin(BaseUserAdmin):
+    inlines = [ProfileInline]
+    list_display = BaseUserAdmin.list_display + ('callsign',)
+    list_select_related = ('profile',)
+
+    @admin.display(description=_('Позывной'))
+    def callsign(self, obj):
+        profile = getattr(obj, 'profile', None)
+        return profile.callsign if profile else ''
