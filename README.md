@@ -215,8 +215,10 @@ A second workflow, `.github/workflows/quality.yml`, runs on pull requests, on `m
 - **Docker image**: builds the image (without pushing it), checks that the application runs as an unprivileged user (UID 10001) and scans the image with Trivy for fixable HIGH/CRITICAL vulnerabilities.
 - Test **coverage** is measured in the `tests` job (`pytest --cov`, settings in `.coveragerc`); the table is shown in the job summary and `coverage.xml` is saved as an artifact.
 
+A third workflow, `.github/workflows/uptime.yml`, **opens `<SITE_URL>/health/` every 15 minutes** from the outside. If the site does not answer, the run fails (GitHub emails the owner) and a Telegram message is sent once when the state changes (down / back up). The deploy step also checks that the deploy script reaches its last line, so a half-finished deploy can not look green.
+
 Required repository secrets: `DOCKER_USERNAME`, `DOCKER_PASSWORD`, `TAILSCALE_AUTHKEY`, `SSH_PRIVATE_KEY`,
-`SERVER_HOST`, `SERVER_USER`, `TELEGRAM_CHAT_ID`, `TELEGRAM_TOKEN`.
+`SERVER_HOST`, `SERVER_USER`, `TELEGRAM_CHAT_ID`, `TELEGRAM_TOKEN`. For the uptime check also add `SITE_URL` (the public address of the site, without a path).
 
 ## Project structure
 
