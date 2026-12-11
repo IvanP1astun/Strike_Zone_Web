@@ -170,17 +170,27 @@ jobs:
           echo "✅ Deploy completed!"
           ENDSSH
 
+          # The script is copied to the server and run from a file. Feeding it to
+          # "bash -s" through stdin is fragile: any command that reads stdin
+          # (docker compose exec, gzip ...) swallows the rest of the script, and the
+          # deploy silently stops half-way with exit code 0.
+          SSH="ssh -i $HOME/.ssh/id_rsa -o StrictHostKeyChecking=no -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 -p 2222 ${SERVER_USER}@${SERVER_HOST}"
+
           # Retry only when SSH itself fails to connect or drops (exit code 255).
           # A failing command on the server (exit code 1 and so on) is not retried.
           for attempt in 1 2 3; do
             set +e
-            ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=no \
-                -o ConnectTimeout=20 -o ServerAliveInterval=15 -o ServerAliveCountMax=4 \
-                -p 2222 "${SERVER_USER}@${SERVER_HOST}" 'bash -s' < remote_deploy.sh
-            code=$?
+            $SSH 'cat > /tmp/strikezone_deploy.sh' < remote_deploy.sh \
+              && $SSH 'bash /tmp/strikezone_deploy.sh' < /dev/null 2>&1 | tee deploy_output.log
+            code=${PIPESTATUS[0]}
             set -e
             if [ "$code" -eq 0 ]; then
-              exit 0
+              # The script must reach its last line, otherwise it stopped half-way.
+              if grep -q "Deploy completed!" deploy_output.log; then
+                exit 0
+              fi
+              echo "::error title=Deploy incomplete::The deploy script finished without reaching its last step. See the log above."
+              exit 1
             elif [ "$code" -eq 255 ]; then
               echo "⚠️ SSH connection failed (attempt ${attempt}/3), retrying in 30 s..."
               sleep 30
