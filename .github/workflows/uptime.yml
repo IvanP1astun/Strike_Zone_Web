@@ -1,0 +1,71 @@
+name: Uptime check
+
+# Every 15 minutes GitHub opens <SITE_URL>/health/ from the outside. If the site is
+# down, the run fails (GitHub emails the repository owner) and a Telegram message is
+# sent once when the state changes (down / back up), not on every run.
+# Needs the repository secret SITE_URL (for example https://szw.tailf3363e.ts.net)
+# and the same TELEGRAM_TOKEN / TELEGRAM_CHAT_ID secrets that the deploy uses.
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: uptime-check
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 🩺 Open /health/
+        id: health
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            echo "::notice title=Uptime check skipped::Add the repository secret SITE_URL to enable it."
+            echo "status=skipped" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          url="${SITE_URL%/}/health/"
+          if curl -fsS --max-time 20 --retry 3 --retry-delay 10 --retry-all-errors -o /dev/null "$url"; then
+            echo "✅ The site answers"
+            echo "status=up" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error title=Site is down::${url} did not answer with HTTP 200"
+            echo "status=down" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 📢 Tell Telegram when the state changes
+        if: steps.health.outputs.status == 'up' || steps.health.outputs.status == 'down'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATUS: ${{ steps.health.outputs.status }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          prev=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/uptime.yml/runs?status=completed&per_page=1" \
+                   --jq '.workflow_runs[0].conclusion // "none"')
+          echo "previous run: ${prev}, now: ${STATUS}"
+          text=""
+          if [ "$STATUS" = "down" ] && [ "$prev" != "failure" ]; then
+            text="❌ StrikeZone недоступен: проверьте, что сервер включён, не спит и подключён к сети."
+          elif [ "$STATUS" = "up" ] && [ "$prev" = "failure" ]; then
+            text="✅ StrikeZone снова доступен."
+          fi
+          if [ -n "$text" ] && [ -n "$TELEGRAM_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl -sS --max-time 20 "https://api.telegram.org/bot${TELEGRAM_TOKEN}/sendMessage" \
+              --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" \
+              --data-urlencode "text=${text}" -o /dev/null || echo "Telegram message was not sent"
+          fi
+
+      - name: Fail the run when the site is down
+        if: steps.health.outputs.status == 'down'
+        run: exit 1
